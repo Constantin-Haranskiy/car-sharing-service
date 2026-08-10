@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: insert-default-admin
+      author: Kostiantyn-Haranskyi
+      changes:
+        - sql:
+            sql: |
+              INSERT INTO users (
+                email,
+                password,
+                first_name,
+                last_name,
+                role_id
+              )
+              SELECT
+                'manager@example.com',
+                '$2a$10$gZWbrieHoO5KA90biNPShO.VxhwYgqOn74o3rDB0zYh4m2KohQCqC',
+                'Manager',
+                'Example',
+                r.id
+              FROM roles r
+              WHERE r.name = 'MANAGER';

@@ -1,0 +1,44 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-cars-table
+      author: Kostiantyn-Haranskyi
+      changes:
+        - createTable:
+            tableName: cars
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: model
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: brand
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: daily_fee
+                  type: decimal (38,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: inventory
+                  type: int
+              - column:
+                  name: is_deleted
+                  type: bit
+                  defaultValue: "0"
+                  constraints:
+                    nullable: false

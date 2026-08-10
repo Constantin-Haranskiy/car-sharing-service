@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: create-rentals-table
+      author: Kostiantyn-Haranskyi
+      changes:
+        - createTable:
+            tableName: rentals
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: rental_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: return_date
+                  type: date
+                  constraints:
+                    nullable: false
+              - column:
+                  name: actual_return_date
+                  type: date
+              - column:
+                  name: car_id
+                  type: bigint
+                  constraints:
+                    foreignKeyName: fk_car_id
+                    references: cars(id)
+              - column:
+                  name: user_id
+                  type: bigint
+                  constraints:
+                    foreignKeyName: fk_user_id
+                    references: users(id)
+        - sql:
+            sql: |
+              ALTER TABLE rentals
+              ADD CONSTRAINT chk_return_date_after_rental_date
+              CHECK (return_date > rental_date);

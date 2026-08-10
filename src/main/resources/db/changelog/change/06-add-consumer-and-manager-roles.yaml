@@ -1,0 +1,17 @@
+databaseChangeLog:
+  - changeSet:
+      id: add-consumer-and-manager-roles
+      author: Kostiantyn-Haranskyi
+      changes:
+        - insert:
+            tableName: roles
+            columns:
+              - column:
+                  name: name
+                  value: "CONSUMER"
+        - insert:
+            tableName: roles
+            columns:
+              - column:
+                  name: name
+                  value: "MANAGER"

@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/change/01-create-cars-table.yaml
+  - include:
+      file: db/changelog/change/02-create-roles-table.yaml
+  - include:
+      file: db/changelog/change/03-create-users-table.yaml
+  - include:
+      file: db/changelog/change/04-create-rentals-table.yaml
+  - include:
+      file: db/changelog/change/05-create-payments-table.yaml
+  - include:
+      file: db/changelog/change/06-add-consumer-and-manager-roles.yaml
+  - include:
+      file: db/changelog/change/07-insert-default-manager.yaml
