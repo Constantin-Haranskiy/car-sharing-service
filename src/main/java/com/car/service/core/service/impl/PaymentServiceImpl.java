@@ -4,6 +4,7 @@ import com.car.service.core.dto.CreatePaymentDto;
 import com.car.service.core.dto.PaymentDto;
 import com.car.service.core.exception.AuthorizationException;
 import com.car.service.core.exception.EntityNotFoundException;
+import com.car.service.core.exception.ExceptionMessages;
 import com.car.service.core.exception.InvalidEntityStateException;
 import com.car.service.core.factory.NotificationMessageFactory;
 import com.car.service.core.mapper.PaymentMapper;
@@ -46,17 +47,18 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentUtil paymentUtil;
 
     @Override
-    public PaymentDto createPayment(Authentication authentication,
-                                    CreatePaymentDto createPaymentDto) {
+    public PaymentDto createPayment(Authentication authentication, CreatePaymentDto requestDto) {
         User user = userUtil.getUserOrThrow(authentication);
-        Rental rental = rentalRepository.findRentalByIdAndUserId(createPaymentDto.getRentalId(),
-                        user.getId())
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Rental with id: " + createPaymentDto.getRentalId() + " not found"));
+        Rental rental =
+                rentalRepository.findRentalByIdAndUserId(requestDto.getRentalId(), user.getId())
+                        .orElseThrow(() -> new EntityNotFoundException(
+                                String.format(ExceptionMessages.RENTAL_NOT_FOUND_BY_ID,
+                                        requestDto.getRentalId())));
+
         if (rental.getActualReturnDate() == null) {
             throw new InvalidEntityStateException(
-                    "Payment cannot be created because rental with id: " + rental.getId()
-                            + " is still active");
+                    String.format(ExceptionMessages.PAYMENT_CANNOT_BE_CREATED_RENTAL_ACTIVE,
+                            rental.getId()));
         }
 
         String paymentName = paymentUtil.getPaymentName(rental.getCar());
@@ -84,8 +86,9 @@ public class PaymentServiceImpl implements PaymentService {
         User user = userUtil.getUserOrThrow(authentication);
         if (!user.isManager()) {
             if (userId != null && !userId.equals(user.getId())) {
-                throw new AuthorizationException("User with id: " + user.getId()
-                        + " does not have permission to view payments of other users");
+                throw new AuthorizationException(
+                        String.format(ExceptionMessages.USER_NO_PERMISSION_VIEW_PAYMENTS,
+                                user.getId()));
             }
 
             return paymentRepository.findByOptionalUserId(user.getId(), pageable)
@@ -102,13 +105,13 @@ public class PaymentServiceImpl implements PaymentService {
     public String handleSucceedPayment(String sessionId) {
         Payment payment = paymentRepository.findPaymentBySessionId(sessionId)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Payment with session id: " + sessionId + " not found"));
+                        String.format(ExceptionMessages.PAYMENT_NOT_FOUND_BY_SESSION_ID,
+                                sessionId)));
         Boolean isSessionPayed = stripeService.isSessionPayed(sessionId);
 
         if (!isSessionPayed) {
             throw new InvalidEntityStateException(
-                    "Payment cannot be completed because Stripe session " + sessionId
-                            + " has not been paid");
+                    String.format(ExceptionMessages.PAYMENT_SESSION_NOT_PAID, sessionId));
         }
 
         if (!payment.getStatus()
@@ -126,7 +129,8 @@ public class PaymentServiceImpl implements PaymentService {
     public String handleCanceledPayment(String sessionId) {
         Payment payment = paymentRepository.findPaymentBySessionId(sessionId)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Payment with session id: " + sessionId + " not found"));
+                        String.format(ExceptionMessages.PAYMENT_NOT_FOUND_BY_SESSION_ID,
+                                sessionId)));
         if (payment.getStatus()
                 .equals(PaymentStatus.PAYED)) {
             return PaymentUtil.ALREADY_PAYED_PAGE_CONTENT;

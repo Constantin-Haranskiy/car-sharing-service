@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
+import com.car.service.core.exception.ExceptionMessages;
 import com.car.service.core.exception.SendNotificationException;
 import com.car.service.core.service.impl.TelegramNotificationService;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,8 +25,6 @@ import org.telegram.telegrambots.meta.generics.TelegramClient;
 
 @ExtendWith(MockitoExtension.class)
 class TelegramNotificationServiceTest {
-    private static final String SEND_NOTIFICATION_MESSAGE_EXCEPTION =
-            "Exception occurred while sending message. ";
 
     @Mock
     private TelegramClient telegramClient;
@@ -54,7 +53,8 @@ class TelegramNotificationServiceTest {
     @DisplayName("Verify sendNotification() method throws error")
     void sendNotification_WithNotValidParams_ThrowsSendNotificationException()
             throws TelegramApiException {
-        when(telegramClient.execute(any(SendMessage.class))).thenThrow(new TelegramApiException(""));
+        when(telegramClient.execute(any(SendMessage.class))).thenThrow(
+                new TelegramApiException(""));
 
         // WHEN
         Exception exception = assertThrows(SendNotificationException.class,
@@ -62,7 +62,7 @@ class TelegramNotificationServiceTest {
         String actualMessage = exception.getMessage();
 
         // THEN
-        assertEquals(SEND_NOTIFICATION_MESSAGE_EXCEPTION, actualMessage);
+        assertEquals(ExceptionMessages.NOTIFICATION_SEND_ERROR.formatted(""), actualMessage);
         verify(telegramClient, times(1)).execute(any(SendMessage.class));
         verifyNoMoreInteractions(telegramClient);
     }

@@ -6,6 +6,7 @@ import com.car.service.core.dto.UpdateUserRoleRequestDto;
 import com.car.service.core.dto.UserDetailedDto;
 import com.car.service.core.dto.UserDto;
 import com.car.service.core.exception.EntityNotFoundException;
+import com.car.service.core.exception.ExceptionMessages;
 import com.car.service.core.exception.RegistrationException;
 import com.car.service.core.mapper.UserMapper;
 import com.car.service.core.model.Role;
@@ -34,13 +35,14 @@ public class UserServiceImpl implements UserService {
     public UserDto register(RegisterUserRequestDto registerUserRequestDto)
             throws RegistrationException {
         if (userRepository.existsByEmail(registerUserRequestDto.getEmail())) {
-            throw new RegistrationException(
-                    "User with email: " + registerUserRequestDto.getEmail() + " already exists");
+            throw new RegistrationException(String.format(
+                    ExceptionMessages.USER_ALREADY_EXISTS_BY_EMAIL,
+                    registerUserRequestDto.getEmail()));
         }
 
         Role role = roleRepository.findByName(Role.RoleName.CUSTOMER)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        Role.RoleName.CUSTOMER + " role not found"));
+                .orElseThrow(() -> new EntityNotFoundException(String.format(
+                        ExceptionMessages.ROLE_NOT_FOUND_BY_NAME, Role.RoleName.CUSTOMER)));
         User user = userMapper.toModel(registerUserRequestDto);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRole(role);
@@ -53,10 +55,11 @@ public class UserServiceImpl implements UserService {
                                           Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "User with id: " + userId + " not found"));
+                        String.format(ExceptionMessages.USER_NOT_FOUND_BY_ID, userId)));
         Role role = roleRepository.findByName(updateUserRoleRequestDto.getRole())
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Not found role: " + updateUserRoleRequestDto.getRole()));
+                .orElseThrow(() -> new EntityNotFoundException(String.format(
+                        ExceptionMessages.ROLE_NOT_FOUND_BY_NAME,
+                        updateUserRoleRequestDto.getRole())));
         user.setRole(role);
         return userMapper.toDetailedDto(userRepository.save(user));
     }
@@ -67,7 +70,7 @@ public class UserServiceImpl implements UserService {
                 .getId();
         return userMapper.toDto(userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "User with id: " + userId + " not found")));
+                        String.format(ExceptionMessages.USER_NOT_FOUND_BY_ID, userId))));
     }
 
     @Override
@@ -77,7 +80,7 @@ public class UserServiceImpl implements UserService {
                 .getId();
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "User with id: " + userId + " not found"));
+                        String.format(ExceptionMessages.USER_NOT_FOUND_BY_ID, userId)));
         userMapper.updateUser(requestDto, user);
         if (requestDto.getPassword() != null && !requestDto.getPassword()
                 .isEmpty()) {

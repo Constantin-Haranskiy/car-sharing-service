@@ -1,5 +1,6 @@
 package com.car.service.core.service.impl;
 
+import com.car.service.core.exception.ExceptionMessages;
 import com.car.service.core.exception.SendNotificationException;
 import com.car.service.core.service.NotificationService;
 import lombok.RequiredArgsConstructor;
@@ -24,8 +25,8 @@ public class TelegramNotificationService implements NotificationService {
             sendMessage.enableHtml(true);
             telegramClient.execute(sendMessage);
         } catch (TelegramApiException e) {
-            throw new SendNotificationException(
-                    "Exception occurred while sending message. " + e.getMessage());
+            throw new SendNotificationException(String.format(
+                    ExceptionMessages.NOTIFICATION_SEND_ERROR, e.getMessage()));
         }
     }
 }

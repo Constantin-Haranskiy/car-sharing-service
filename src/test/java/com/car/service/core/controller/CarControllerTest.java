@@ -57,16 +57,17 @@ class CarControllerTest {
         defaultCreateDto = CarDataFactory.toCreateRequestDto(defaultCar);
         defaultDetailedDto = CarDataFactory.toCarDetailedDto(defaultCar);
 
-        defaultCarMap = Map.of(CarDataFactory.TOYOTA_CAMRY_CAR_ID,
-                CarDataFactory.toyotaCamryCarDto(), CarDataFactory.HONDA_CRV_CAR_ID,
-                CarDataFactory.hondaCrvCarDto());
+        defaultCarMap =
+                Map.of(CarDataFactory.TOYOTA_CAMRY_CAR_ID, CarDataFactory.toyotaCamryCarDto(),
+                        CarDataFactory.HONDA_CRV_CAR_ID, CarDataFactory.hondaCrvCarDto());
     }
 
     @Test
     @DisplayName("Verify createCar() returns saved Car as CarDto")
     @WithMockUser(username = "Manager", roles = {"MANAGER"})
-    @Sql(scripts = {"classpath:database/cars/delete-all-cars.sql"},
-            executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+    @Sql(scripts = {
+            "classpath:database/cars/delete-all-cars.sql"}, executionPhase =
+            Sql.ExecutionPhase.AFTER_TEST_METHOD)
     void createCar_ValidRequestDto_ReturnsCarDto() throws Exception {
         String jsonRequest = objectMapper.writeValueAsString(defaultCreateDto);
 
@@ -83,10 +84,12 @@ class CarControllerTest {
 
     @Test
     @DisplayName("Verify findAll() method works")
-    @Sql(scripts = {"classpath:database/cars/add-two-cars-to-cars-table.sql"},
-            executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-    @Sql(scripts = {"classpath:database/cars/delete-all-cars.sql"},
-            executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+    @Sql(scripts = {
+            "classpath:database/cars/add-two-cars-to-cars-table.sql"}, executionPhase =
+            Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+    @Sql(scripts = {
+            "classpath:database/cars/delete-all-cars.sql"}, executionPhase =
+            Sql.ExecutionPhase.AFTER_TEST_METHOD)
     void getAll_ValidPageable_ReturnsPage() throws Exception {
         String jsonRequest = objectMapper.writeValueAsString(PageRequest.of(0, 10));
 
@@ -98,10 +101,11 @@ class CarControllerTest {
                 .getContentAsString();
 
         var actual =
-            objectMapper.readValue(jsonResponse, new TypeReference<RestPageImpl<CarDto>>() {
+                objectMapper.readValue(jsonResponse, new TypeReference<RestPageImpl<CarDto>>() {
                 });
 
-        assertEquals(defaultCarMap.size(), actual.getContent().size());
+        assertEquals(defaultCarMap.size(), actual.getContent()
+                .size());
         for (CarDto actualDto : actual.getContent()) {
             CarDto expectedDto = defaultCarMap.get(actualDto.getId());
             assertEquals(expectedDto, actualDto);
@@ -110,10 +114,12 @@ class CarControllerTest {
 
     @Test
     @DisplayName("Verify getCarById() returns Car by valid id")
-    @Sql(scripts = {"classpath:database/cars/add-two-cars-to-cars-table.sql"},
-            executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-    @Sql(scripts = {"classpath:database/cars/delete-all-cars.sql"},
-            executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+    @Sql(scripts = {
+            "classpath:database/cars/add-two-cars-to-cars-table.sql"}, executionPhase =
+            Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+    @Sql(scripts = {
+            "classpath:database/cars/delete-all-cars.sql"}, executionPhase =
+            Sql.ExecutionPhase.AFTER_TEST_METHOD)
     void getCarById_ValidId_ReturnsCarDto() throws Exception {
         String jsonResponse =
                 mockMvc.perform(get(CarDataFactory.CARS_URI + "/" + defaultCar.getId()))
@@ -129,8 +135,9 @@ class CarControllerTest {
     @Test
     @DisplayName("Verify deleteCar() removes Car by valid id")
     @WithMockUser(username = "Manager", roles = {"MANAGER"})
-    @Sql(scripts = {"classpath:database/cars/delete-all-cars.sql"},
-            executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+    @Sql(scripts = {
+            "classpath:database/cars/delete-all-cars.sql"}, executionPhase =
+            Sql.ExecutionPhase.AFTER_TEST_METHOD)
     void deleteCar_ValidId_ReturnsNoContent() throws Exception {
         mockMvc.perform(delete(CarDataFactory.CARS_URI + "/" + defaultCar.getId()))
                 .andExpect(status().isNoContent());
@@ -139,10 +146,12 @@ class CarControllerTest {
     @Test
     @DisplayName("Verify updateCar() updates Car and returns CarDto")
     @WithMockUser(username = "Manager", roles = {"MANAGER"})
-    @Sql(scripts = {"classpath:database/cars/add-two-cars-to-cars-table.sql"},
-            executionPhase = Sql.ExecutionPhase.BEFORE_TEST_METHOD)
-    @Sql(scripts = {"classpath:database/cars/delete-all-cars.sql"},
-            executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD)
+    @Sql(scripts = {
+            "classpath:database/cars/add-two-cars-to-cars-table.sql"}, executionPhase =
+            Sql.ExecutionPhase.BEFORE_TEST_METHOD)
+    @Sql(scripts = {
+            "classpath:database/cars/delete-all-cars.sql"}, executionPhase =
+            Sql.ExecutionPhase.AFTER_TEST_METHOD)
     void updateCar_ValidRequestDtoAndId_ReturnsCarDto() throws Exception {
         String jsonRequest = objectMapper.writeValueAsString(defaultCreateDto);
 

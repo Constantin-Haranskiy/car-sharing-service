@@ -16,6 +16,7 @@ import com.car.service.core.dto.CreateCarDto;
 import com.car.service.core.dto.UpdateCarDto;
 import com.car.service.core.exception.EntityAlreadyExistsException;
 import com.car.service.core.exception.EntityNotFoundException;
+import com.car.service.core.exception.ExceptionMessages;
 import com.car.service.core.mapper.CarMapper;
 import com.car.service.core.model.Car;
 import com.car.service.core.repository.CarRepository;
@@ -37,11 +38,6 @@ import org.springframework.data.domain.Pageable;
 
 @ExtendWith(MockitoExtension.class)
 public class CarServiceTest {
-    private static final String NOT_FOUND_CATEGORY_EXCEPTION_MESSAGE =
-            "Not found car with id: %d";
-    private static final String ENTITY_ALREADY_EXISTS_EXCEPTION_MESSAGE =
-            "Car with properties model: %s, brand: %s, type: %s is already exists";
-
     private static Car defaultCar;
     private static CarDto defaultCarDto;
     private static CreateCarDto defaultCreateDto;
@@ -70,7 +66,8 @@ public class CarServiceTest {
     @DisplayName("Verify addCar() method works")
     public void addCar_WithValidCreateCarDto_ReturnsCarDetailedDto() {
         // GIVEN
-        when(carRepository.findByModelBrandAndType(any(),any(),any())).thenReturn(Optional.empty());
+        when(carRepository.findByModelBrandAndType(any(), any(), any())).thenReturn(
+                Optional.empty());
         when(carMapper.toModel(defaultCreateDto)).thenReturn(defaultCar);
         when(carRepository.save(defaultCar)).thenReturn(defaultCar);
         when(carMapper.toDetailedDto(defaultCar)).thenReturn(defaultDetailedDto);
@@ -83,7 +80,7 @@ public class CarServiceTest {
         verify(carMapper, times(1)).toModel(defaultCreateDto);
         verify(carMapper, times(1)).toDetailedDto(defaultCar);
         verify(carRepository, times(1)).save(defaultCar);
-        verify(carRepository, times(1)).findByModelBrandAndType(any(),any(),any());
+        verify(carRepository, times(1)).findByModelBrandAndType(any(), any(), any());
         verifyNoMoreInteractions(carRepository, carMapper);
     }
 
@@ -91,25 +88,22 @@ public class CarServiceTest {
     @DisplayName("Verify addCar() method throws error")
     public void addCar_WithRepeatedCreateCarDto_ThrowsEntityAlreadyExistsException() {
         // GIVEN
-        when(carRepository.findByModelBrandAndType(
-                defaultCar.getModel(),
-                defaultCar.getBrand(),
-                defaultCar.getType()))
-                .thenReturn(Optional.of(defaultCar));
+        when(carRepository.findByModelBrandAndType(defaultCar.getModel(), defaultCar.getBrand(),
+                defaultCar.getType())).thenReturn(Optional.of(defaultCar));
         // WHEN
         Exception exception = assertThrows(EntityAlreadyExistsException.class,
                 () -> carService.addCar(defaultCreateDto));
 
         String actualMessage = exception.getMessage();
         String expectedMessage =
-                String.format(ENTITY_ALREADY_EXISTS_EXCEPTION_MESSAGE, defaultCar.getModel(), defaultCar.getBrand(), defaultCar.getType().name());
+                String.format(ExceptionMessages.CAR_ALREADY_EXISTS, defaultCar.getModel(),
+                        defaultCar.getBrand(), defaultCar.getType()
+                                .name());
 
         // THEN
         assertEquals(expectedMessage, actualMessage);
-        verify(carRepository, times(1)).findByModelBrandAndType(
-                defaultCar.getModel(),
-                defaultCar.getBrand(),
-                defaultCar.getType());
+        verify(carRepository, times(1)).findByModelBrandAndType(defaultCar.getModel(),
+                defaultCar.getBrand(), defaultCar.getType());
         verifyNoMoreInteractions(carRepository, carMapper);
     }
 
@@ -167,7 +161,7 @@ public class CarServiceTest {
 
         String actualMessage = exception.getMessage();
         String expectedMessage =
-                String.format(NOT_FOUND_CATEGORY_EXCEPTION_MESSAGE, defaultCar.getId());
+                String.format(ExceptionMessages.CAR_NOT_FOUND_BY_ID, defaultCar.getId());
         assertEquals(expectedMessage, actualMessage);
 
 
@@ -209,7 +203,7 @@ public class CarServiceTest {
 
         String actualMessage = exception.getMessage();
         String expectedMessage =
-                String.format(NOT_FOUND_CATEGORY_EXCEPTION_MESSAGE, defaultCar.getId());
+                String.format(ExceptionMessages.CAR_NOT_FOUND_BY_ID, defaultCar.getId());
         assertThat(actualMessage).isEqualTo(expectedMessage);
 
         verify(carRepository, times(1)).findById(defaultCar.getId());

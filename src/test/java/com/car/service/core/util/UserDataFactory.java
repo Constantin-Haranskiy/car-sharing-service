@@ -1,7 +1,6 @@
 package com.car.service.core.util;
 
 import com.car.service.core.dto.LoginUserRequestDto;
-import com.car.service.core.dto.LoginUserResponseDto;
 import com.car.service.core.dto.RegisterUserRequestDto;
 import com.car.service.core.dto.UpdateUserInfoRequestDto;
 import com.car.service.core.dto.UpdateUserRoleRequestDto;
@@ -9,7 +8,6 @@ import com.car.service.core.dto.UserDetailedDto;
 import com.car.service.core.dto.UserDto;
 import com.car.service.core.model.Role;
 import com.car.service.core.model.User;
-import java.math.BigDecimal;
 
 public class UserDataFactory {
     public static final long USER_ID = 2L;

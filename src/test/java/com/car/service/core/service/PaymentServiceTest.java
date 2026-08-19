@@ -13,6 +13,7 @@ import com.car.service.core.dto.CreatePaymentDto;
 import com.car.service.core.dto.PaymentDto;
 import com.car.service.core.exception.AuthorizationException;
 import com.car.service.core.exception.EntityNotFoundException;
+import com.car.service.core.exception.ExceptionMessages;
 import com.car.service.core.exception.InvalidEntityStateException;
 import com.car.service.core.mapper.PaymentMapper;
 import com.car.service.core.model.Payment;
@@ -44,16 +45,6 @@ import org.springframework.security.core.Authentication;
 
 @ExtendWith(MockitoExtension.class)
 public class PaymentServiceTest {
-    private static final String NOT_FOUND_RENTAL_EXCEPTION = "Rental with id: %d not found";
-    private static final String STILL_ACTIVE_RENTAL_EXCEPTION =
-            "Payment cannot be created because rental with id: %d is still active";
-    private static final String DONT_HAVE_PERMISSION_EXCEPTION =
-            "User with id: %d does not have permission to view payments of other users";
-    private static final String SESSION_NOT_PAYED_EXCEPTION =
-            "Payment cannot be completed because Stripe session %s has not been paid";
-    private static final String NOT_FOUND_PAYMENT_WITH_SESSION_EXCEPTION =
-            "Payment with session id: %s not found";
-
     private Payment defaultPayment;
     private PaymentDto defaultPaymentDto;
     private CreatePaymentDto createPaymentDto;
@@ -143,8 +134,8 @@ public class PaymentServiceTest {
         Exception exception = assertThrows(EntityNotFoundException.class,
                 () -> paymentService.createPayment(authentication, createPaymentDto));
         String actualMessage = exception.getMessage();
-        String expectedMessage =
-                String.format(NOT_FOUND_RENTAL_EXCEPTION, createPaymentDto.getRentalId());
+        String expectedMessage = String.format(ExceptionMessages.RENTAL_NOT_FOUND_BY_ID,
+                createPaymentDto.getRentalId());
 
         // THEN
         assertEquals(expectedMessage, actualMessage);
@@ -169,7 +160,8 @@ public class PaymentServiceTest {
                 () -> paymentService.createPayment(authentication, createPaymentDto));
         String actualMessage = exception.getMessage();
         String expectedMessage =
-                String.format(STILL_ACTIVE_RENTAL_EXCEPTION, createPaymentDto.getRentalId());
+                String.format(ExceptionMessages.PAYMENT_CANNOT_BE_CREATED_RENTAL_ACTIVE,
+                        createPaymentDto.getRentalId());
 
         // THEN
         assertEquals(expectedMessage, actualMessage);
@@ -219,7 +211,8 @@ public class PaymentServiceTest {
         Exception exception = assertThrows(AuthorizationException.class,
                 () -> paymentService.getPayments(authentication, searchUserId, pageable));
         String actualMessage = exception.getMessage();
-        String expectedMessage = String.format(DONT_HAVE_PERMISSION_EXCEPTION, defaultUser.getId());
+        String expectedMessage = String.format(ExceptionMessages.USER_NO_PERMISSION_VIEW_PAYMENTS,
+                defaultUser.getId());
 
         // THEN
         assertEquals(expectedMessage, actualMessage);
@@ -256,8 +249,8 @@ public class PaymentServiceTest {
         Exception exception = assertThrows(EntityNotFoundException.class,
                 () -> paymentService.handleSucceedPayment(defaultSession.getId()));
         String actualMessage = exception.getMessage();
-        String expectedMessage =
-                String.format(NOT_FOUND_PAYMENT_WITH_SESSION_EXCEPTION, defaultSession.getId());
+        String expectedMessage = String.format(ExceptionMessages.PAYMENT_NOT_FOUND_BY_SESSION_ID,
+                defaultSession.getId());
 
         // THEN
         assertEquals(expectedMessage, actualMessage);
@@ -277,7 +270,8 @@ public class PaymentServiceTest {
         Exception exception = assertThrows(InvalidEntityStateException.class,
                 () -> paymentService.handleSucceedPayment(defaultSession.getId()));
         String actualMessage = exception.getMessage();
-        String expectedMessage = String.format(SESSION_NOT_PAYED_EXCEPTION, defaultSession.getId());
+        String expectedMessage =
+                String.format(ExceptionMessages.PAYMENT_SESSION_NOT_PAID, defaultSession.getId());
 
         // THEN
         assertEquals(expectedMessage, actualMessage);
@@ -312,8 +306,8 @@ public class PaymentServiceTest {
         Exception exception = assertThrows(EntityNotFoundException.class,
                 () -> paymentService.handleCanceledPayment(defaultSession.getId()));
         String actualMessage = exception.getMessage();
-        String expectedMessage =
-                String.format(NOT_FOUND_PAYMENT_WITH_SESSION_EXCEPTION, defaultSession.getId());
+        String expectedMessage = String.format(ExceptionMessages.PAYMENT_NOT_FOUND_BY_SESSION_ID,
+                defaultSession.getId());
 
         // THEN
         assertEquals(expectedMessage, actualMessage);

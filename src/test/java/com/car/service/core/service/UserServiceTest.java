@@ -15,6 +15,7 @@ import com.car.service.core.dto.UpdateUserRoleRequestDto;
 import com.car.service.core.dto.UserDetailedDto;
 import com.car.service.core.dto.UserDto;
 import com.car.service.core.exception.EntityNotFoundException;
+import com.car.service.core.exception.ExceptionMessages;
 import com.car.service.core.exception.RegistrationException;
 import com.car.service.core.mapper.UserMapper;
 import com.car.service.core.model.Role;
@@ -37,14 +38,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
-    private static final Long USER_ID = 1L;
-    private static final String NOT_FOUND_USER_EXCEPTION_MESSAGE =
-            "User with id: %d not found";
-    private static final String ENTITY_ALREADY_EXISTS_EXCEPTION_MESSAGE =
-            "User with email: %s already exists";
-    private static final String ROLE_NOT_FOUND_ON_REGISTER_MESSAGE = "%s role not found";
-    private static final String ROLE_NOT_FOUND_ON_UPDATE_MESSAGE = "Not found role: %s";
-
     private User defaultUser;
     private UserDto defaultUserDto;
     private UserDetailedDto defaultDetailedDto;
@@ -88,8 +81,8 @@ public class UserServiceTest {
     public void register_WithValidRequestDto_ReturnsUserDto() throws RegistrationException {
         // GIVEN
         when(userRepository.existsByEmail(registerUserDto.getEmail())).thenReturn(false);
-        when(roleRepository.findByName(Role.RoleName.CUSTOMER))
-                .thenReturn(Optional.ofNullable(defaultUser.getRole()));
+        when(roleRepository.findByName(Role.RoleName.CUSTOMER)).thenReturn(
+                Optional.ofNullable(defaultUser.getRole()));
         when(userMapper.toModel(registerUserDto)).thenReturn(defaultUser);
         when(passwordEncoder.encode(any())).thenReturn(UserDataFactory.USER_ENCODED_PASSWORD);
         when(userRepository.save(defaultUser)).thenReturn(defaultUser);
@@ -121,8 +114,8 @@ public class UserServiceTest {
 
         // THEN
         String actualMessage = exception.getMessage();
-        String expectedMessage =
-                String.format(ENTITY_ALREADY_EXISTS_EXCEPTION_MESSAGE, registerUserDto.getEmail());
+        String expectedMessage = String.format(ExceptionMessages.USER_ALREADY_EXISTS_BY_EMAIL,
+                registerUserDto.getEmail());
         assertEquals(expectedMessage, actualMessage);
 
         verify(userRepository, times(1)).existsByEmail(registerUserDto.getEmail());
@@ -143,7 +136,7 @@ public class UserServiceTest {
         // THEN
         String actualMessage = exception.getMessage();
         String expectedMessage =
-                String.format(ROLE_NOT_FOUND_ON_REGISTER_MESSAGE, Role.RoleName.CUSTOMER);
+                String.format(ExceptionMessages.ROLE_NOT_FOUND_BY_NAME, Role.RoleName.CUSTOMER);
         assertEquals(expectedMessage, actualMessage);
 
         verify(userRepository, times(1)).existsByEmail(registerUserDto.getEmail());
@@ -155,19 +148,19 @@ public class UserServiceTest {
     @DisplayName("Verify updateUserRole() method works")
     public void updateUserRole_WithValidRequestDtoAndUserId_ReturnsUserDetailedDto() {
         // GIVEN
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(defaultUser));
-        when(roleRepository.findByName(defaultUpdateRoleRequestDto.getRole()))
-                .thenReturn(Optional.of(defaultUser.getRole()));
+        when(userRepository.findById(defaultUser.getId())).thenReturn(Optional.of(defaultUser));
+        when(roleRepository.findByName(defaultUpdateRoleRequestDto.getRole())).thenReturn(
+                Optional.of(defaultUser.getRole()));
         when(userRepository.save(defaultUser)).thenReturn(defaultUser);
         when(userMapper.toDetailedDto(defaultUser)).thenReturn(defaultDetailedDto);
 
         // WHEN
         UserDetailedDto updatedUser =
-                userService.updateUserRole(defaultUpdateRoleRequestDto, USER_ID);
+                userService.updateUserRole(defaultUpdateRoleRequestDto, defaultUser.getId());
 
         // THEN
         assertEquals(defaultDetailedDto, updatedUser);
-        verify(userRepository, times(1)).findById(USER_ID);
+        verify(userRepository, times(1)).findById(defaultUser.getId());
         verify(roleRepository, times(1)).findByName(defaultUpdateRoleRequestDto.getRole());
         verify(userRepository, times(1)).save(defaultUser);
         verify(userMapper, times(1)).toDetailedDto(defaultUser);
@@ -178,18 +171,19 @@ public class UserServiceTest {
     @DisplayName("Verify updateUserRole() method throws exception when user not found")
     public void updateUserRole_WithNotValidUserId_ThrowsEntityNotFoundException() {
         // GIVEN
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+        when(userRepository.findById(defaultUser.getId())).thenReturn(Optional.empty());
 
         // WHEN
         Exception exception = assertThrows(EntityNotFoundException.class,
-                () -> userService.updateUserRole(defaultUpdateRoleRequestDto, USER_ID));
+                () -> userService.updateUserRole(defaultUpdateRoleRequestDto, defaultUser.getId()));
 
         // THEN
         String actualMessage = exception.getMessage();
-        String expectedMessage = String.format(NOT_FOUND_USER_EXCEPTION_MESSAGE, USER_ID);
+        String expectedMessage =
+                String.format(ExceptionMessages.USER_NOT_FOUND_BY_ID, defaultUser.getId());
         assertEquals(expectedMessage, actualMessage);
 
-        verify(userRepository, times(1)).findById(USER_ID);
+        verify(userRepository, times(1)).findById(defaultUser.getId());
         verifyNoMoreInteractions(userRepository, roleRepository, userMapper);
     }
 
@@ -197,21 +191,21 @@ public class UserServiceTest {
     @DisplayName("Verify updateUserRole() method throws exception when role not found")
     public void updateUserRole_WithNotValidRole_ThrowsEntityNotFoundException() {
         // GIVEN
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(defaultUser));
-        when(roleRepository.findByName(defaultUpdateRoleRequestDto.getRole()))
-                .thenReturn(Optional.empty());
+        when(userRepository.findById(defaultUser.getId())).thenReturn(Optional.of(defaultUser));
+        when(roleRepository.findByName(defaultUpdateRoleRequestDto.getRole())).thenReturn(
+                Optional.empty());
 
         // WHEN
         Exception exception = assertThrows(EntityNotFoundException.class,
-                () -> userService.updateUserRole(defaultUpdateRoleRequestDto, USER_ID));
+                () -> userService.updateUserRole(defaultUpdateRoleRequestDto, defaultUser.getId()));
 
         // THEN
         String actualMessage = exception.getMessage();
-        String expectedMessage = String.format(ROLE_NOT_FOUND_ON_UPDATE_MESSAGE,
+        String expectedMessage = String.format(ExceptionMessages.ROLE_NOT_FOUND_BY_NAME,
                 defaultUpdateRoleRequestDto.getRole());
         assertEquals(expectedMessage, actualMessage);
 
-        verify(userRepository, times(1)).findById(USER_ID);
+        verify(userRepository, times(1)).findById(defaultUser.getId());
         verify(roleRepository, times(1)).findByName(defaultUpdateRoleRequestDto.getRole());
         verifyNoMoreInteractions(userRepository, roleRepository, userMapper);
     }
@@ -249,7 +243,7 @@ public class UserServiceTest {
         // THEN
         String actualMessage = exception.getMessage();
         String expectedMessage =
-                String.format(NOT_FOUND_USER_EXCEPTION_MESSAGE, defaultUser.getId());
+                String.format(ExceptionMessages.USER_NOT_FOUND_BY_ID, defaultUser.getId());
         assertEquals(expectedMessage, actualMessage);
 
         verify(userUtil, times(1)).getUserOrThrow(authentication);
@@ -265,7 +259,8 @@ public class UserServiceTest {
 
         when(userUtil.getUserOrThrow(authentication)).thenReturn(defaultUser);
         when(userRepository.findById(defaultUser.getId())).thenReturn(Optional.of(defaultUser));
-        doNothing().when(userMapper).updateUser(defaultUpdateInfoRequestDto, defaultUser);
+        doNothing().when(userMapper)
+                .updateUser(defaultUpdateInfoRequestDto, defaultUser);
         when(userRepository.save(defaultUser)).thenReturn(defaultUser);
         when(userMapper.toDto(defaultUser)).thenReturn(defaultUserDto);
 
@@ -291,9 +286,10 @@ public class UserServiceTest {
 
         when(userUtil.getUserOrThrow(authentication)).thenReturn(defaultUser);
         when(userRepository.findById(defaultUser.getId())).thenReturn(Optional.of(defaultUser));
-        doNothing().when(userMapper).updateUser(defaultUpdateInfoRequestDto, defaultUser);
-        when(passwordEncoder.encode(defaultUpdateInfoRequestDto.getPassword()))
-                .thenReturn("encodedNewPassword");
+        doNothing().when(userMapper)
+                .updateUser(defaultUpdateInfoRequestDto, defaultUser);
+        when(passwordEncoder.encode(defaultUpdateInfoRequestDto.getPassword())).thenReturn(
+                "encodedNewPassword");
         when(userRepository.save(defaultUser)).thenReturn(defaultUser);
         when(userMapper.toDto(defaultUser)).thenReturn(defaultUserDto);
 
@@ -326,7 +322,7 @@ public class UserServiceTest {
         // THEN
         String actualMessage = exception.getMessage();
         String expectedMessage =
-                String.format(NOT_FOUND_USER_EXCEPTION_MESSAGE, defaultUser.getId());
+                String.format(ExceptionMessages.USER_NOT_FOUND_BY_ID, defaultUser.getId());
         assertEquals(expectedMessage, actualMessage);
 
         verify(userUtil, times(1)).getUserOrThrow(authentication);

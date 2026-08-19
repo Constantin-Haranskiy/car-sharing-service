@@ -1,5 +1,6 @@
 package com.car.service.core.service.impl;
 
+import com.car.service.core.exception.ExceptionMessages;
 import com.car.service.core.exception.StripeSessionException;
 import com.car.service.core.model.StripePaymentStatus;
 import com.car.service.core.service.StripeService;
@@ -19,8 +20,8 @@ public class StripeServiceImpl implements StripeService {
         try {
             return Session.create(sessionCreateParams);
         } catch (StripeException e) {
-            throw new StripeSessionException(
-                    "Exception occurred while creating session. " + e.getMessage());
+            throw new StripeSessionException(String.format(
+                    ExceptionMessages.STRIPE_SESSION_CREATE_ERROR, e.getMessage()));
         }
     }
 
@@ -31,8 +32,8 @@ public class StripeServiceImpl implements StripeService {
                     .getPaymentStatus()
                     .equals(StripePaymentStatus.PAID.getValue());
         } catch (StripeException e) {
-            throw new StripeSessionException(
-                    "Exception occurred while requesting payment status. " + e.getMessage());
+            throw new StripeSessionException(String.format(
+                    ExceptionMessages.STRIPE_PAYMENT_STATUS_ERROR, e.getMessage()));
         }
     }
 }

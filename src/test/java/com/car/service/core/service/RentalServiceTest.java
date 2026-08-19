@@ -14,6 +14,7 @@ import com.car.service.core.dto.RentalDto;
 import com.car.service.core.dto.RentalRequestDto;
 import com.car.service.core.exception.EntityAlreadyExistsException;
 import com.car.service.core.exception.EntityNotFoundException;
+import com.car.service.core.exception.ExceptionMessages;
 import com.car.service.core.exception.ResourceUnavailableException;
 import com.car.service.core.factory.NotificationMessageFactory;
 import com.car.service.core.mapper.RentalMapper;
@@ -46,13 +47,6 @@ import org.springframework.security.core.Authentication;
 
 @ExtendWith(MockitoExtension.class)
 public class RentalServiceTest {
-    private static final String ALREADY_HAS_ACTIVE_RENTAl_EXCEPTION = "User with id: %d already has active rental with id: %d";
-    private static final String NOT_FOUND_CAR_EXCEPTION = "Car with id %d was not found";
-    private static final String NOT_FOUND_RENTAL_EXCEPTION = "Rental with id %d does not exist";
-    private static final String NOT_AVAILABLE_CAR_EXCEPTION = "Car with id %d is currently unavailable for rental";
-    private static final String STOPED_RENTAL_EXCEPTION = "Rental with id %d is already ended";
-    private static final String NOT_FOUND_RENTAL_FOR_USER = "User with id: %d does not have rental with id: %d";
-
     private Rental activeRental;
     private Rental returnedRental;
     private RentalDto activeRentalDto;
@@ -61,7 +55,7 @@ public class RentalServiceTest {
 
     private User defaultUser;
     private User anotherUser;
-    
+
     @Mock
     private Authentication authentication;
 
@@ -93,7 +87,7 @@ public class RentalServiceTest {
     void setUp() {
         defaultUser = UserDataFactory.defaultUser();
         activeRental = RentalDataFactory.notReturnedRental();
-        returnedRental =  RentalDataFactory.returnedOnTimeRental();
+        returnedRental = RentalDataFactory.returnedOnTimeRental();
         activeRentalDto = RentalDataFactory.toRentalDto(activeRental);
         activeRentalRequestDto = RentalDataFactory.toRentalRequestDto(activeRental);
         activeRentalDetailedDto = RentalDataFactory.toRentalDetailedDto(activeRental);
@@ -105,7 +99,8 @@ public class RentalServiceTest {
     @DisplayName("Verify startRental() method works")
     public void startRental_WithValidAuthAndRequestDto_ReturnsRentalDetailedDto() {
         // GIVEN
-        int inventoryBefore = activeRental.getCar().getInventory();
+        int inventoryBefore = activeRental.getCar()
+                .getInventory();
         when(userUtil.getUserOrThrow(authentication)).thenReturn(defaultUser);
         when(rentalRepository.findActiveRentalByUserId(defaultUser.getId())).thenReturn(
                 Optional.empty());
@@ -117,12 +112,13 @@ public class RentalServiceTest {
         when(notificationMessageFactory.buildNewRentalMessage(any())).thenReturn("");
 
         // WHEN
-        RentalDetailedDto savedRental = rentalService.startRental(authentication,
-                activeRentalRequestDto);
+        RentalDetailedDto savedRental =
+                rentalService.startRental(authentication, activeRentalRequestDto);
 
         // THEN
         assertEquals(savedRental, activeRentalDetailedDto);
-        assertEquals(inventoryBefore - 1, activeRental.getCar().getInventory());
+        assertEquals(inventoryBefore - 1, activeRental.getCar()
+                .getInventory());
         verify(rentalMapper, times(1)).toModel(activeRentalRequestDto);
         verify(rentalMapper, times(1)).toDetailedDto(activeRental);
         verify(userUtil, times(1)).getUserOrThrow(authentication);
@@ -131,8 +127,8 @@ public class RentalServiceTest {
         verify(carRepository, times(1)).findAvailable(activeRentalRequestDto.getCarId());
         verify(notificationService, times(1)).sendNotification(any());
         verify(notificationMessageFactory, times(1)).buildNewRentalMessage(any());
-        verifyNoMoreInteractions(rentalMapper, userUtil, rentalRepository,
-                carRepository, notificationService, notificationMessageFactory);
+        verifyNoMoreInteractions(rentalMapper, userUtil, rentalRepository, carRepository,
+                notificationService, notificationMessageFactory);
     }
 
     @Test
@@ -148,7 +144,8 @@ public class RentalServiceTest {
                 () -> rentalService.startRental(authentication, activeRentalRequestDto));
         String actualMessage = exception.getMessage();
         String expectedMessage =
-                String.format(ALREADY_HAS_ACTIVE_RENTAl_EXCEPTION, defaultUser.getId(), activeRental.getId());
+                String.format(ExceptionMessages.USER_ALREADY_HAS_ACTIVE_RENTAL, defaultUser.getId(),
+                        activeRental.getId());
         assertThat(actualMessage).isEqualTo(expectedMessage);
 
         // THEN
@@ -172,8 +169,9 @@ public class RentalServiceTest {
         Exception exception = assertThrows(EntityNotFoundException.class,
                 () -> rentalService.startRental(authentication, activeRentalRequestDto));
         String actualMessage = exception.getMessage();
-        String expectedMessage =
-                String.format(NOT_FOUND_CAR_EXCEPTION, activeRental.getCar().getId());
+        String expectedMessage = String.format(ExceptionMessages.CAR_NOT_FOUND_BY_ID,
+                activeRental.getCar()
+                        .getId());
         assertThat(actualMessage).isEqualTo(expectedMessage);
 
         // THEN
@@ -198,8 +196,9 @@ public class RentalServiceTest {
         Exception exception = assertThrows(ResourceUnavailableException.class,
                 () -> rentalService.startRental(authentication, activeRentalRequestDto));
         String actualMessage = exception.getMessage();
-        String expectedMessage =
-                String.format(NOT_AVAILABLE_CAR_EXCEPTION, activeRental.getCar().getId());
+        String expectedMessage = String.format(ExceptionMessages.CAR_UNAVAILABLE_FOR_RENTAL,
+                activeRental.getCar()
+                        .getId());
         assertThat(actualMessage).isEqualTo(expectedMessage);
 
         // THEN
@@ -213,7 +212,8 @@ public class RentalServiceTest {
     @DisplayName("Verify stopRental() method works")
     public void stopRental_WithValidAuthAndRentalId_ReturnsRentalDetailedDto() {
         // GIVEN
-        int inventoryBefore = activeRental.getCar().getInventory();
+        int inventoryBefore = activeRental.getCar()
+                .getInventory();
         when(userUtil.getUserOrThrow(authentication)).thenReturn(defaultUser);
         when(rentalRepository.findById(activeRental.getId())).thenReturn(
                 Optional.ofNullable(activeRental));
@@ -222,11 +222,13 @@ public class RentalServiceTest {
         when(notificationMessageFactory.buildStopRentalMessage(any())).thenReturn("");
 
         // WHEN
-        RentalDetailedDto savedRental = rentalService.stopRental(authentication, activeRental.getId());
+        RentalDetailedDto savedRental =
+                rentalService.stopRental(authentication, activeRental.getId());
 
         // THEN
         assertEquals(savedRental, activeRentalDetailedDto);
-        assertEquals(inventoryBefore + 1, activeRental.getCar().getInventory());
+        assertEquals(inventoryBefore + 1, activeRental.getCar()
+                .getInventory());
         assertEquals(LocalDate.now(), activeRental.getActualReturnDate());
         verify(rentalMapper, times(1)).toDetailedDto(activeRental);
         verify(userUtil, times(1)).getUserOrThrow(authentication);
@@ -234,8 +236,8 @@ public class RentalServiceTest {
         verify(rentalRepository, times(1)).save(any());
         verify(notificationService, times(1)).sendNotification(any());
         verify(notificationMessageFactory, times(1)).buildStopRentalMessage(any());
-        verifyNoMoreInteractions(rentalMapper, userUtil, rentalRepository,
-                carRepository, notificationService, notificationMessageFactory);
+        verifyNoMoreInteractions(rentalMapper, userUtil, rentalRepository, carRepository,
+                notificationService, notificationMessageFactory);
     }
 
     @Test
@@ -243,15 +245,14 @@ public class RentalServiceTest {
     public void stopRental_WithNotValidRentalId_ThrowsEntityNotFoundException() {
         // GIVEN
         when(userUtil.getUserOrThrow(authentication)).thenReturn(defaultUser);
-        when(rentalRepository.findById(activeRental.getId())).thenReturn(
-                Optional.empty());
+        when(rentalRepository.findById(activeRental.getId())).thenReturn(Optional.empty());
 
         // WHEN
         Exception exception = assertThrows(EntityNotFoundException.class,
                 () -> rentalService.stopRental(authentication, activeRental.getId()));
         String actualMessage = exception.getMessage();
         String expectedMessage =
-                String.format(NOT_FOUND_RENTAL_EXCEPTION, activeRental.getId());
+                String.format(ExceptionMessages.RENTAL_NOT_FOUND_BY_ID, activeRental.getId());
         assertThat(actualMessage).isEqualTo(expectedMessage);
 
         // THEN
@@ -273,7 +274,8 @@ public class RentalServiceTest {
                 () -> rentalService.stopRental(authentication, activeRental.getId()));
         String actualMessage = exception.getMessage();
         String expectedMessage =
-                String.format(NOT_FOUND_RENTAL_FOR_USER, anotherUser.getId(), activeRental.getId());
+                String.format(ExceptionMessages.USER_HAS_NO_RENTAL, anotherUser.getId(),
+                        activeRental.getId());
 
         // THEN
         assertThat(actualMessage).isEqualTo(expectedMessage);
@@ -295,7 +297,7 @@ public class RentalServiceTest {
                 () -> rentalService.stopRental(authentication, returnedRental.getId()));
         String actualMessage = exception.getMessage();
         String expectedMessage =
-                String.format(STOPED_RENTAL_EXCEPTION, returnedRental.getId());
+                String.format(ExceptionMessages.RENTAL_ALREADY_ENDED, returnedRental.getId());
         assertThat(actualMessage).isEqualTo(expectedMessage);
 
         // THEN
@@ -309,18 +311,20 @@ public class RentalServiceTest {
     public void getRental_WithValidAuthAndRentalId_ReturnsRentalDetailedDto() {
         // GIVEN
         when(userUtil.getUserOrThrow(authentication)).thenReturn(defaultUser);
-        when(rentalRepository.findRentalByIdAndUserId(activeRental.getId(), defaultUser.getId()))
-                .thenReturn(Optional.ofNullable(activeRental));
+        when(rentalRepository.findRentalByIdAndUserId(activeRental.getId(),
+                defaultUser.getId())).thenReturn(Optional.ofNullable(activeRental));
         when(rentalMapper.toDetailedDto(activeRental)).thenReturn(activeRentalDetailedDto);
 
         // WHEN
-        RentalDetailedDto rentalFromDb = rentalService.getRental(authentication, activeRental.getId());
+        RentalDetailedDto rentalFromDb =
+                rentalService.getRental(authentication, activeRental.getId());
 
         // THEN
         assertEquals(rentalFromDb, activeRentalDetailedDto);
         verify(rentalMapper, times(1)).toDetailedDto(activeRental);
         verify(userUtil, times(1)).getUserOrThrow(authentication);
-        verify(rentalRepository, times(1)).findRentalByIdAndUserId(activeRental.getId(), defaultUser.getId());
+        verify(rentalRepository, times(1)).findRentalByIdAndUserId(activeRental.getId(),
+                defaultUser.getId());
         verifyNoMoreInteractions(rentalMapper, userUtil, rentalRepository);
     }
 
@@ -329,20 +333,22 @@ public class RentalServiceTest {
     public void getRental_WithAnotherUser_ThrowsEntityNotFoundException() {
         // GIVEN
         when(userUtil.getUserOrThrow(authentication)).thenReturn(anotherUser);
-        when(rentalRepository.findRentalByIdAndUserId(activeRental.getId(), anotherUser.getId()))
-                .thenReturn(Optional.empty());
+        when(rentalRepository.findRentalByIdAndUserId(activeRental.getId(),
+                anotherUser.getId())).thenReturn(Optional.empty());
 
         // WHEN
         Exception exception = assertThrows(EntityNotFoundException.class,
                 () -> rentalService.getRental(authentication, activeRental.getId()));
         String actualMessage = exception.getMessage();
         String expectedMessage =
-                String.format(NOT_FOUND_RENTAL_FOR_USER, anotherUser.getId(), activeRental.getId());
+                String.format(ExceptionMessages.USER_HAS_NO_RENTAL, anotherUser.getId(),
+                        activeRental.getId());
         assertThat(actualMessage).isEqualTo(expectedMessage);
 
         // THEN
         verify(userUtil, times(1)).getUserOrThrow(authentication);
-        verify(rentalRepository, times(1)).findRentalByIdAndUserId(activeRental.getId(), anotherUser.getId());
+        verify(rentalRepository, times(1)).findRentalByIdAndUserId(activeRental.getId(),
+                anotherUser.getId());
         verifyNoMoreInteractions(userUtil, rentalRepository);
     }
 
@@ -362,7 +368,8 @@ public class RentalServiceTest {
         when(specificationBuilder.build(any())).thenReturn(specification);
 
         // WHEN
-        Page<RentalDto> actualPage = rentalService.getRentals(authentication, pageable, searchParameters);
+        Page<RentalDto> actualPage =
+                rentalService.getRentals(authentication, pageable, searchParameters);
 
         // THEN
         assertThat(actualPage).hasSize(rentals.size());

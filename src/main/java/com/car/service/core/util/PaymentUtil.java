@@ -9,11 +9,13 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class PaymentUtil {
+    // --- Page content ---
     public static final String SUCCESSFUL_PAYMENT_PAGE_CONTENT = "Payment succeeded";
     public static final String CANCELED_PAYMENT_PAGE_CONTENT =
             "Payment cancelled. Pay attention the payment session is available for only 24 hours";
     public static final String ALREADY_PAYED_PAGE_CONTENT = "Payment already paid successfully";
 
+    // --- URI ---
     private static final String SUCCESS_PAYMENT_URI_TEMPLATE =
             "%s/payments/success/{CHECKOUT_SESSION_ID}";
     private static final String CANCEL_PAYMENT_URI_TEMPLATE =

@@ -13,7 +13,8 @@ public class SessionDataFactory {
     }
 
     public static SessionCreateParams dummySessionParams() {
-        return SessionCreateParams.builder().build();
+        return SessionCreateParams.builder()
+                .build();
     }
 
     public static Session createSessionByPayment(Payment payment) {

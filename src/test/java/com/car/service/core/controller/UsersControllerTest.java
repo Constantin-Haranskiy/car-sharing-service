@@ -93,11 +93,12 @@ class UsersControllerTest {
             "classpath:database/users/delete-all-customers.sql"}, executionPhase =
             Sql.ExecutionPhase.AFTER_TEST_METHOD)
     void getUserInfo_ValidRequest_ReturnsUserDto() throws Exception {
-        String jsonResponse = mockMvc.perform(get(UserDataFactory.USERS_ME_URI).with(user(defaultUser)))
-                .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+        String jsonResponse =
+                mockMvc.perform(get(UserDataFactory.USERS_ME_URI).with(user(defaultUser)))
+                        .andExpect(status().isOk())
+                        .andReturn()
+                        .getResponse()
+                        .getContentAsString();
 
         UserDto actual = objectMapper.readValue(jsonResponse, UserDto.class);
 
@@ -116,7 +117,8 @@ class UsersControllerTest {
         String jsonRequest = objectMapper.writeValueAsString(defaultUpdateInfoRequestDto);
 
         String jsonResponse = mockMvc.perform(patch(USERS_ME_URI).content(jsonRequest)
-                        .contentType(MediaType.APPLICATION_JSON).with(user(defaultUser)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .with(user(defaultUser)))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()

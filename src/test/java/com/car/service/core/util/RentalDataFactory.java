@@ -81,7 +81,9 @@ public class RentalDataFactory {
         rentalDetailedDto.setReturnDate(requestDto.getReturnDate());
         rentalDetailedDto.setCar(
                 CarDataFactory.toCarDetailedDto(CarDataFactory.carById(requestDto.getCarId())));
-        rentalDetailedDto.getCar().setInventory(rentalDetailedDto.getCar().getInventory() - 1);
+        rentalDetailedDto.getCar()
+                .setInventory(rentalDetailedDto.getCar()
+                        .getInventory() - 1);
         return rentalDetailedDto;
     }
 

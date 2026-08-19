@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.times;
 
+import com.car.service.core.exception.ExceptionMessages;
 import com.car.service.core.exception.StripeSessionException;
 import com.car.service.core.model.StripePaymentStatus;
 import com.car.service.core.service.impl.StripeServiceImpl;
@@ -19,10 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.MockedStatic;
 
 class StripeServiceTest {
-    private static final String REQUESTING_PAYMENT_STATUS_ERROR =
-            "Exception occurred while requesting payment status.";
-    private static final String CREATING_SESSION_ERROR =
-            "Exception occurred while creating session.";
     private static final InvalidRequestException dummyInvalidRequestException =
             new InvalidRequestException("", null, null, null, 400, null);
 
@@ -62,7 +59,7 @@ class StripeServiceTest {
                     () -> stripeService.createSession(defaultSessionParams));
 
             assertTrue(exception.getMessage()
-                    .startsWith(CREATING_SESSION_ERROR));
+                    .startsWith(ExceptionMessages.STRIPE_SESSION_CREATE_ERROR.formatted("")));
         }
     }
 
@@ -92,7 +89,7 @@ class StripeServiceTest {
                     () -> stripeService.isSessionPayed(defaultSession.getId()));
 
             assertTrue(exception.getMessage()
-                    .startsWith(REQUESTING_PAYMENT_STATUS_ERROR));
+                    .startsWith(ExceptionMessages.STRIPE_PAYMENT_STATUS_ERROR.formatted("")));
         }
     }
 }

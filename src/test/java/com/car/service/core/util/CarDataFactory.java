@@ -13,10 +13,8 @@ public class CarDataFactory {
     public static final Long TOYOTA_CAMRY_CAR_ID = 1L;
     public static final Long HONDA_CRV_CAR_ID = 2L;
     public static final String CARS_URI = "/cars";
-    public static Map<Long, Car> carMap = Map.of(
-            TOYOTA_CAMRY_CAR_ID, toyotaCamryCar(),
-            HONDA_CRV_CAR_ID, hondaCrvCar()
-    );
+    public static Map<Long, Car> carMap =
+            Map.of(TOYOTA_CAMRY_CAR_ID, toyotaCamryCar(), HONDA_CRV_CAR_ID, hondaCrvCar());
 
     public static Car toyotaCamryCar() {
         Car car = new Car();
