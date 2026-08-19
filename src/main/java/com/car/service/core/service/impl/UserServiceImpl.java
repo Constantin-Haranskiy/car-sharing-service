@@ -35,7 +35,7 @@ public class UserServiceImpl implements UserService {
             throws RegistrationException {
         if (userRepository.existsByEmail(registerUserRequestDto.getEmail())) {
             throw new RegistrationException(
-                    "User with email: " + registerUserRequestDto.getEmail() + "already exists");
+                    "User with email: " + registerUserRequestDto.getEmail() + " already exists");
         }
 
         Role role = roleRepository.findByName(Role.RoleName.CUSTOMER)

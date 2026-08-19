@@ -1,11 +1,13 @@
 package com.car.service.core.dto;
 
 import java.time.LocalDate;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
 @Getter
 @Setter
+@EqualsAndHashCode
 public class RentalDto {
     private Long id;
     private LocalDate rentalDate;

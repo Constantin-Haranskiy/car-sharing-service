@@ -24,7 +24,7 @@ public interface RentalRepository
             + "AND r.id = :id")
     Optional<Rental> findRentalByIdAndUserId(@Param("id") Long id, @Param("userId") Long userId);
 
-    @Query("SELECT r FROM Rental r LEFT JOIN FETCH r.user u LEFT JOIN FETCH r.car WHERE r"
-            + ".returnDate <= :date AND r.actualReturnDate IS NULL ORDER BY r.returnDate")
+    @Query("SELECT r FROM Rental r LEFT JOIN FETCH r.user u LEFT JOIN FETCH r.car WHERE "
+            + "r.returnDate <= :date AND r.actualReturnDate IS NULL ORDER BY r.returnDate")
     List<Rental> findByReturnDateLessThan(LocalDate date);
 }

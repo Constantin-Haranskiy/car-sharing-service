@@ -17,40 +17,33 @@ import com.car.service.core.repository.RentalRepository;
 import com.car.service.core.service.NotificationService;
 import com.car.service.core.service.PaymentService;
 import com.car.service.core.service.StripeService;
+import com.car.service.core.util.PaymentUtil;
+import com.car.service.core.util.StripeSessionUtil;
 import com.car.service.core.util.UserUtil;
 import com.stripe.model.checkout.Session;
 import com.stripe.param.checkout.SessionCreateParams;
 import java.math.BigDecimal;
-import java.time.temporal.ChronoUnit;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class PaymentServiceImpl implements PaymentService {
-    private static final String SUCCESSFUL_PAYMENT_PAGE_CONTENT = "Payment succeeded";
-    private static final String CANCELED_PAYMENT_PAGE_CONTENT =
-            "Payment cancelled. Pay attention the payment session is available for only 24 hours";
-    private static final String ALREADY_PAYED_PAGE_CONTENT = "Payment already paid successfully";
-
     private final PaymentRepository paymentRepository;
     private final UserUtil userUtil;
     private final RentalRepository rentalRepository;
     private final StripeService stripeService;
+    private final StripeSessionUtil sesionUtil;
     private final PaymentMapper paymentMapper;
     private final NotificationService notificationService;
     private final NotificationMessageFactory notificationMessageFactory;
-
-    @Value("${fine.multiplier}")
-    private Double fineMultiplier;
+    private final PaymentUtil paymentUtil;
 
     @Override
     public PaymentDto createPayment(Authentication authentication,
@@ -59,26 +52,18 @@ public class PaymentServiceImpl implements PaymentService {
         Rental rental = rentalRepository.findRentalByIdAndUserId(createPaymentDto.getRentalId(),
                         user.getId())
                 .orElseThrow(() -> new EntityNotFoundException(
-                        "Rental with id:" + createPaymentDto.getRentalId() + " not found"));
+                        "Rental with id: " + createPaymentDto.getRentalId() + " not found"));
         if (rental.getActualReturnDate() == null) {
             throw new InvalidEntityStateException(
                     "Payment cannot be created because rental with id: " + rental.getId()
                             + " is still active");
         }
 
-        String paymentName = "Rental car: " + rental.getCar()
-                .getBrand() + " " + rental.getCar()
-                .getModel();
-        BigDecimal totalAmount = calculatePaymentAmount(rental);
-        String baseUrl = ServletUriComponentsBuilder.fromCurrentRequestUri()
-                .replacePath(null)
-                .build()
-                .toUriString();
-
-        SessionCreateParams sessionParams = stripeService.getSessionParams(paymentName,
+        String paymentName = paymentUtil.getPaymentName(rental.getCar());
+        BigDecimal totalAmount = paymentUtil.calculatePaymentAmount(rental);
+        SessionCreateParams sessionParams = sesionUtil.getSessionParams(paymentName,
                 SessionCreateParams.PaymentMethodOptions.AcssDebit.Currency.USD.getValue(),
-                totalAmount, baseUrl + "/payments/success/{CHECKOUT_SESSION_ID}",
-                baseUrl + "/payments/cancel/{CHECKOUT_SESSION_ID}");
+                totalAmount, paymentUtil.getSuccessUri(), paymentUtil.getCancelUri());
 
         Session session = stripeService.createSession(sessionParams);
 
@@ -134,7 +119,7 @@ public class PaymentServiceImpl implements PaymentService {
                     notificationMessageFactory.buildSuccessfulPaymentMessage(payment));
         }
 
-        return SUCCESSFUL_PAYMENT_PAGE_CONTENT;
+        return PaymentUtil.SUCCESSFUL_PAYMENT_PAGE_CONTENT;
     }
 
     @Override
@@ -144,26 +129,11 @@ public class PaymentServiceImpl implements PaymentService {
                         "Payment with session id: " + sessionId + " not found"));
         if (payment.getStatus()
                 .equals(PaymentStatus.PAYED)) {
-            return ALREADY_PAYED_PAGE_CONTENT;
+            return PaymentUtil.ALREADY_PAYED_PAGE_CONTENT;
         }
 
         notificationService.sendNotification(
                 notificationMessageFactory.buildCancelPaymentMessage(payment));
-        return CANCELED_PAYMENT_PAGE_CONTENT;
-    }
-
-    private BigDecimal calculatePaymentAmount(Rental rental) {
-        long rentalDays = ChronoUnit.DAYS.between(rental.getRentalDate(), rental.getReturnDate());
-        BigDecimal paymentAmount = rental.getCar()
-                .getDailyFee()
-                .multiply(BigDecimal.valueOf(rentalDays));
-        if (rental.isRentOverdue()) {
-            long overdueDays =
-                    ChronoUnit.DAYS.between(rental.getReturnDate(), rental.getActualReturnDate());
-            paymentAmount = paymentAmount.add(BigDecimal.valueOf(overdueDays * fineMultiplier)
-                    .multiply(rental.getCar()
-                            .getDailyFee()));
-        }
-        return paymentAmount;
+        return PaymentUtil.CANCELED_PAYMENT_PAGE_CONTENT;
     }
 }

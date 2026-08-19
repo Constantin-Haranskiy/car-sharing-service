@@ -98,7 +98,8 @@ public class RentalServiceImpl implements RentalService {
             throw new ResourceUnavailableException("Rental with id " + id + " is already ended");
         }
 
-        rental.getCar().incrementInventory();
+        rental.getCar()
+                .incrementInventory();
         rental.setActualReturnDate(LocalDate.now());
 
         notificationService.sendNotification(

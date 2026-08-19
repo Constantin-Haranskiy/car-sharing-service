@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: add-consumer-and-manager-roles
+      id: add-customer-and-manager-roles
       author: Kostiantyn-Haranskyi
       changes:
         - insert:
@@ -8,7 +8,7 @@ databaseChangeLog:
             columns:
               - column:
                   name: name
-                  value: "CONSUMER"
+                  value: "CUSTOMER"
         - insert:
             tableName: roles
             columns:

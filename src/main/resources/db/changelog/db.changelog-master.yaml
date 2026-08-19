@@ -10,6 +10,6 @@ databaseChangeLog:
   - include:
       file: db/changelog/change/05-create-payments-table.yaml
   - include:
-      file: db/changelog/change/06-add-consumer-and-manager-roles.yaml
+      file: db/changelog/change/06-add-customer-and-manager-roles.yaml
   - include:
       file: db/changelog/change/07-insert-default-manager.yaml
