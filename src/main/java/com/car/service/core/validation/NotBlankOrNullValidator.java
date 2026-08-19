@@ -9,7 +9,8 @@ public class NotBlankOrNullValidator implements ConstraintValidator<NotBlankOrNu
 
     @Override
     public boolean isValid(String field, ConstraintValidatorContext constraintValidatorContext) {
-        return field == null || Pattern.compile(FIELD_PATTERN)
+        return field == null || Pattern
+                .compile(FIELD_PATTERN)
                 .matcher(field)
                 .matches();
     }

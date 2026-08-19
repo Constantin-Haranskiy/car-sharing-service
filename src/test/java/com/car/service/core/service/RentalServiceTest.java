@@ -99,7 +99,8 @@ public class RentalServiceTest {
     @DisplayName("Verify startRental() method works")
     public void startRental_WithValidAuthAndRequestDto_ReturnsRentalDetailedDto() {
         // GIVEN
-        int inventoryBefore = activeRental.getCar()
+        int inventoryBefore = activeRental
+                .getCar()
                 .getInventory();
         when(userUtil.getUserOrThrow(authentication)).thenReturn(defaultUser);
         when(rentalRepository.findActiveRentalByUserId(defaultUser.getId())).thenReturn(
@@ -117,7 +118,8 @@ public class RentalServiceTest {
 
         // THEN
         assertEquals(savedRental, activeRentalDetailedDto);
-        assertEquals(inventoryBefore - 1, activeRental.getCar()
+        assertEquals(inventoryBefore - 1, activeRental
+                .getCar()
                 .getInventory());
         verify(rentalMapper, times(1)).toModel(activeRentalRequestDto);
         verify(rentalMapper, times(1)).toDetailedDto(activeRental);
@@ -169,9 +171,9 @@ public class RentalServiceTest {
         Exception exception = assertThrows(EntityNotFoundException.class,
                 () -> rentalService.startRental(authentication, activeRentalRequestDto));
         String actualMessage = exception.getMessage();
-        String expectedMessage = String.format(ExceptionMessages.CAR_NOT_FOUND_BY_ID,
-                activeRental.getCar()
-                        .getId());
+        String expectedMessage = String.format(ExceptionMessages.CAR_NOT_FOUND_BY_ID, activeRental
+                .getCar()
+                .getId());
         assertThat(actualMessage).isEqualTo(expectedMessage);
 
         // THEN
@@ -197,7 +199,8 @@ public class RentalServiceTest {
                 () -> rentalService.startRental(authentication, activeRentalRequestDto));
         String actualMessage = exception.getMessage();
         String expectedMessage = String.format(ExceptionMessages.CAR_UNAVAILABLE_FOR_RENTAL,
-                activeRental.getCar()
+                activeRental
+                        .getCar()
                         .getId());
         assertThat(actualMessage).isEqualTo(expectedMessage);
 
@@ -212,7 +215,8 @@ public class RentalServiceTest {
     @DisplayName("Verify stopRental() method works")
     public void stopRental_WithValidAuthAndRentalId_ReturnsRentalDetailedDto() {
         // GIVEN
-        int inventoryBefore = activeRental.getCar()
+        int inventoryBefore = activeRental
+                .getCar()
                 .getInventory();
         when(userUtil.getUserOrThrow(authentication)).thenReturn(defaultUser);
         when(rentalRepository.findById(activeRental.getId())).thenReturn(
@@ -227,7 +231,8 @@ public class RentalServiceTest {
 
         // THEN
         assertEquals(savedRental, activeRentalDetailedDto);
-        assertEquals(inventoryBefore + 1, activeRental.getCar()
+        assertEquals(inventoryBefore + 1, activeRental
+                .getCar()
                 .getInventory());
         assertEquals(LocalDate.now(), activeRental.getActualReturnDate());
         verify(rentalMapper, times(1)).toDetailedDto(activeRental);
@@ -373,7 +378,8 @@ public class RentalServiceTest {
 
         // THEN
         assertThat(actualPage).hasSize(rentals.size());
-        assertThat(actualPage.getContent()
+        assertThat(actualPage
+                .getContent()
                 .get(0)).isEqualTo(activeRentalDto);
 
         verify(rentalMapper, times(1)).toDto(activeRental);

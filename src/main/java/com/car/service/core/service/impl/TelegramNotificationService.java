@@ -25,8 +25,8 @@ public class TelegramNotificationService implements NotificationService {
             sendMessage.enableHtml(true);
             telegramClient.execute(sendMessage);
         } catch (TelegramApiException e) {
-            throw new SendNotificationException(String.format(
-                    ExceptionMessages.NOTIFICATION_SEND_ERROR, e.getMessage()));
+            throw new SendNotificationException(
+                    String.format(ExceptionMessages.NOTIFICATION_SEND_ERROR, e.getMessage()));
         }
     }
 }

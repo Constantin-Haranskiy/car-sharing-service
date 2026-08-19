@@ -46,7 +46,8 @@ class CarControllerTest {
 
     @BeforeAll
     static void setup(@Autowired WebApplicationContext applicationContext) {
-        mockMvc = MockMvcBuilders.webAppContextSetup(applicationContext)
+        mockMvc = MockMvcBuilders
+                .webAppContextSetup(applicationContext)
                 .apply(springSecurity())
                 .build();
     }
@@ -71,7 +72,9 @@ class CarControllerTest {
     void createCar_ValidRequestDto_ReturnsCarDto() throws Exception {
         String jsonRequest = objectMapper.writeValueAsString(defaultCreateDto);
 
-        String jsonResponse = mockMvc.perform(post(CarDataFactory.CARS_URI).content(jsonRequest)
+        String jsonResponse = mockMvc
+                .perform(post(CarDataFactory.CARS_URI)
+                        .content(jsonRequest)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isCreated())
                 .andReturn()
@@ -93,7 +96,9 @@ class CarControllerTest {
     void getAll_ValidPageable_ReturnsPage() throws Exception {
         String jsonRequest = objectMapper.writeValueAsString(PageRequest.of(0, 10));
 
-        String jsonResponse = mockMvc.perform(get(CarDataFactory.CARS_URI).content(jsonRequest)
+        String jsonResponse = mockMvc
+                .perform(get(CarDataFactory.CARS_URI)
+                        .content(jsonRequest)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andReturn()
@@ -104,7 +109,8 @@ class CarControllerTest {
                 objectMapper.readValue(jsonResponse, new TypeReference<RestPageImpl<CarDto>>() {
                 });
 
-        assertEquals(defaultCarMap.size(), actual.getContent()
+        assertEquals(defaultCarMap.size(), actual
+                .getContent()
                 .size());
         for (CarDto actualDto : actual.getContent()) {
             CarDto expectedDto = defaultCarMap.get(actualDto.getId());
@@ -121,12 +127,12 @@ class CarControllerTest {
             "classpath:database/cars/delete-all-cars.sql"}, executionPhase =
             Sql.ExecutionPhase.AFTER_TEST_METHOD)
     void getCarById_ValidId_ReturnsCarDto() throws Exception {
-        String jsonResponse =
-                mockMvc.perform(get(CarDataFactory.CARS_URI + "/" + defaultCar.getId()))
-                        .andExpect(status().isOk())
-                        .andReturn()
-                        .getResponse()
-                        .getContentAsString();
+        String jsonResponse = mockMvc
+                .perform(get(CarDataFactory.CARS_URI + "/" + defaultCar.getId()))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
 
         CarDetailedDto actual = objectMapper.readValue(jsonResponse, CarDetailedDto.class);
         assertEquals(defaultDetailedDto, actual);
@@ -139,7 +145,8 @@ class CarControllerTest {
             "classpath:database/cars/delete-all-cars.sql"}, executionPhase =
             Sql.ExecutionPhase.AFTER_TEST_METHOD)
     void deleteCar_ValidId_ReturnsNoContent() throws Exception {
-        mockMvc.perform(delete(CarDataFactory.CARS_URI + "/" + defaultCar.getId()))
+        mockMvc
+                .perform(delete(CarDataFactory.CARS_URI + "/" + defaultCar.getId()))
                 .andExpect(status().isNoContent());
     }
 
@@ -155,9 +162,10 @@ class CarControllerTest {
     void updateCar_ValidRequestDtoAndId_ReturnsCarDto() throws Exception {
         String jsonRequest = objectMapper.writeValueAsString(defaultCreateDto);
 
-        String jsonResponse = mockMvc.perform(
-                        patch(CarDataFactory.CARS_URI + "/" + defaultCar.getId()).content(jsonRequest)
-                                .contentType(MediaType.APPLICATION_JSON))
+        String jsonResponse = mockMvc
+                .perform(patch(CarDataFactory.CARS_URI + "/" + defaultCar.getId())
+                        .content(jsonRequest)
+                        .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()

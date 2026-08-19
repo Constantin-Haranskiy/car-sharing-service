@@ -19,7 +19,8 @@ public class OverdueRentalsScheduler {
 
     @Scheduled(cron = "${notification.timer.cron}")
     public void scheduledRentalsScheduler() {
-        List<Rental> rentalsToReview = rentalRepository.findByReturnDateLessThan(LocalDate.now()
+        List<Rental> rentalsToReview = rentalRepository.findByReturnDateLessThan(LocalDate
+                .now()
                 .plusDays(1));
 
         notificationService.sendNotification(

@@ -25,13 +25,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/payments")
 @RequiredArgsConstructor
-@Tag(name = "Payment management", description = "Endpoints for managing payments")
+@Tag(name = "Payment management", description = "Endpoints for managing rental payments")
 public class PaymentController {
     private final PaymentService paymentService;
 
     @GetMapping
     @PreAuthorize("hasAnyRole('CUSTOMER', 'MANAGER')")
-    @Operation(summary = "Get payment", description = "Get payment")
+    @Operation(summary = "Get payments", description =
+            "Returns a paginated list of payments. Customers see only their own "
+                    + "payments, managers can filter by user id")
     public Page<PaymentDto> getPayments(Authentication authentication,
                                         @RequestParam(value = "user_id", required = false)
                                         Long userId, Pageable pageable) {
@@ -41,7 +43,8 @@ public class PaymentController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('CUSTOMER', 'MANAGER')")
-    @Operation(summary = "Create payment session", description = "Create payment session")
+    @Operation(summary = "Create payment session", description = "Creates a Stripe checkout "
+            + "session for a completed rental")
     public PaymentDto createPaymentSession(HttpServletRequest request,
                                            Authentication authentication,
                                            @RequestBody @Valid CreatePaymentDto createPaymentDto) {
@@ -49,15 +52,15 @@ public class PaymentController {
     }
 
     @GetMapping("/success/{sessionId}")
-    @Operation(summary = "Succeed payment endpoint", description = "Auto redirect endpoint for "
-            + "succeed payments")
+    @Operation(summary = "Handle successful payment", description = "Auto-redirect endpoint "
+            + "invoked by Stripe after a successful payment")
     public String succeedPayment(@PathVariable("sessionId") String sessionId) {
         return paymentService.handleSucceedPayment(sessionId);
     }
 
     @GetMapping("/cancel/{sessionId}")
-    @Operation(summary = "Cancel payment endpoint", description = "Auto redirect endpoint for "
-            + "canceled payments")
+    @Operation(summary = "Handle canceled payment", description = "Auto-redirect endpoint invoked"
+            + " by Stripe after a canceled payment")
     public String canceledPayment(@PathVariable("sessionId") String sessionId) {
         return paymentService.handleCanceledPayment(sessionId);
     }

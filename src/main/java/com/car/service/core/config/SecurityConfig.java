@@ -30,16 +30,15 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http.cors(AbstractHttpConfigurer::disable)
+        return http
+                .cors(AbstractHttpConfigurer::disable)
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(
-                        auth -> auth.requestMatchers("/auth/**", "/error", "/swagger-ui/**",
-                                        "/v3/api-docs/**", "/cars", "/cars/**", "/payments"
-                                                + "/success/**",
-                                        "/payments/cancel/**")
-                                .permitAll()
-                                .anyRequest()
-                                .authenticated())
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/auth/**", "/error", "/swagger-ui/**", "/v3/api-docs/**",
+                                "/cars", "/cars/**", "/payments/success/**", "/payments/cancel/**")
+                        .permitAll()
+                        .anyRequest()
+                        .authenticated())
                 .addFilterBefore(jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class)
                 .httpBasic(withDefaults())

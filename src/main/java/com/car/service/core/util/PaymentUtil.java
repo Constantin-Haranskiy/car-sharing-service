@@ -39,14 +39,17 @@ public class PaymentUtil {
 
     public BigDecimal calculatePaymentAmount(Rental rental) {
         long rentalDays = ChronoUnit.DAYS.between(rental.getRentalDate(), rental.getReturnDate());
-        BigDecimal paymentAmount = rental.getCar()
+        BigDecimal paymentAmount = rental
+                .getCar()
                 .getDailyFee()
                 .multiply(BigDecimal.valueOf(rentalDays));
         if (rental.isRentOverdue()) {
             long overdueDays =
                     ChronoUnit.DAYS.between(rental.getReturnDate(), rental.getActualReturnDate());
-            paymentAmount = paymentAmount.add(BigDecimal.valueOf(overdueDays * fineMultiplier)
-                    .multiply(rental.getCar()
+            paymentAmount = paymentAmount.add(BigDecimal
+                    .valueOf(overdueDays * fineMultiplier)
+                    .multiply(rental
+                            .getCar()
                             .getDailyFee()));
         }
         return paymentAmount;

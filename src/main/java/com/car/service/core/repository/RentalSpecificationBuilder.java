@@ -21,12 +21,13 @@ public class RentalSpecificationBuilder {
     }
 
     private static Specification<Rental> hasUserId(Long userId) {
-        return (root, cq, cb) -> cb.equal(root.get(Rental_.user)
+        return (root, cq, cb) -> cb.equal(root
+                .get(Rental_.user)
                 .get(User_.id), userId);
     }
 
     private static Specification<Rental> isActive(Boolean isActive) {
-        return (root, cq, cb) -> isActive ? cb.isNull(root.get(Rental_.actualReturnDate)) :
-                cb.isNotNull(root.get(Rental_.actualReturnDate));
+        return (root, cq, cb) -> isActive ? cb.isNull(root.get(Rental_.actualReturnDate))
+                : cb.isNotNull(root.get(Rental_.actualReturnDate));
     }
 }

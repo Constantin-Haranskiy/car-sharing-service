@@ -49,11 +49,11 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public PaymentDto createPayment(Authentication authentication, CreatePaymentDto requestDto) {
         User user = userUtil.getUserOrThrow(authentication);
-        Rental rental =
-                rentalRepository.findRentalByIdAndUserId(requestDto.getRentalId(), user.getId())
-                        .orElseThrow(() -> new EntityNotFoundException(
-                                String.format(ExceptionMessages.RENTAL_NOT_FOUND_BY_ID,
-                                        requestDto.getRentalId())));
+        Rental rental = rentalRepository
+                .findRentalByIdAndUserId(requestDto.getRentalId(), user.getId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        String.format(ExceptionMessages.RENTAL_NOT_FOUND_BY_ID,
+                                requestDto.getRentalId())));
 
         if (rental.getActualReturnDate() == null) {
             throw new InvalidEntityStateException(
@@ -91,11 +91,13 @@ public class PaymentServiceImpl implements PaymentService {
                                 user.getId()));
             }
 
-            return paymentRepository.findByOptionalUserId(user.getId(), pageable)
+            return paymentRepository
+                    .findByOptionalUserId(user.getId(), pageable)
                     .map(paymentMapper::toDto);
         }
 
-        return new PageImpl<>(paymentRepository.findByOptionalUserId(userId, pageable)
+        return new PageImpl<>(paymentRepository
+                .findByOptionalUserId(userId, pageable)
                 .stream()
                 .map(paymentMapper::toDto)
                 .toList());
@@ -103,7 +105,8 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public String handleSucceedPayment(String sessionId) {
-        Payment payment = paymentRepository.findPaymentBySessionId(sessionId)
+        Payment payment = paymentRepository
+                .findPaymentBySessionId(sessionId)
                 .orElseThrow(() -> new EntityNotFoundException(
                         String.format(ExceptionMessages.PAYMENT_NOT_FOUND_BY_SESSION_ID,
                                 sessionId)));
@@ -114,7 +117,8 @@ public class PaymentServiceImpl implements PaymentService {
                     String.format(ExceptionMessages.PAYMENT_SESSION_NOT_PAID, sessionId));
         }
 
-        if (!payment.getStatus()
+        if (!payment
+                .getStatus()
                 .equals(PaymentStatus.PAYED)) {
             payment.setStatus(PaymentStatus.PAYED);
             paymentRepository.save(payment);
@@ -127,11 +131,13 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public String handleCanceledPayment(String sessionId) {
-        Payment payment = paymentRepository.findPaymentBySessionId(sessionId)
+        Payment payment = paymentRepository
+                .findPaymentBySessionId(sessionId)
                 .orElseThrow(() -> new EntityNotFoundException(
                         String.format(ExceptionMessages.PAYMENT_NOT_FOUND_BY_SESSION_ID,
                                 sessionId)));
-        if (payment.getStatus()
+        if (payment
+                .getStatus()
                 .equals(PaymentStatus.PAYED)) {
             return PaymentUtil.ALREADY_PAYED_PAGE_CONTENT;
         }

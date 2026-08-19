@@ -27,14 +27,16 @@ public class CarServiceImpl implements CarService {
 
     @Override
     public CarDetailedDto getCarById(Long id) {
-        return carMapper.toDetailedDto(carRepository.findById(id)
+        return carMapper.toDetailedDto(carRepository
+                .findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         String.format(ExceptionMessages.CAR_NOT_FOUND_BY_ID, id))));
     }
 
     @Override
     public Page<CarDto> getAllCars(Pageable pageable) {
-        return carRepository.findAll(pageable)
+        return carRepository
+                .findAll(pageable)
                 .map(carMapper::toDto);
     }
 
@@ -44,10 +46,11 @@ public class CarServiceImpl implements CarService {
                 createCarDto.getBrand(), createCarDto.getType());
 
         if (carFromBd.isPresent()) {
-            throw new EntityAlreadyExistsException(String.format(
-                    ExceptionMessages.CAR_ALREADY_EXISTS,
-                    createCarDto.getModel(), createCarDto.getBrand(),
-                    createCarDto.getType().name()));
+            throw new EntityAlreadyExistsException(
+                    String.format(ExceptionMessages.CAR_ALREADY_EXISTS, createCarDto.getModel(),
+                            createCarDto.getBrand(), createCarDto
+                                    .getType()
+                                    .name()));
         }
 
         return carMapper.toDetailedDto(carRepository.save(carMapper.toModel(createCarDto)));
@@ -55,7 +58,8 @@ public class CarServiceImpl implements CarService {
 
     @Override
     public CarDetailedDto updateCar(UpdateCarDto updateCarDto, Long id) {
-        Car carFromBd = carRepository.findById(id)
+        Car carFromBd = carRepository
+                .findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         String.format(ExceptionMessages.CAR_NOT_FOUND_BY_ID, id)));
 

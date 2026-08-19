@@ -78,7 +78,8 @@ public class User implements UserDetails {
     }
 
     public Boolean isManager() {
-        return role.getName()
+        return role
+                .getName()
                 .equals(Role.RoleName.MANAGER);
     }
 }

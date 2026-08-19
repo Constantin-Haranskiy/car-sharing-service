@@ -21,21 +21,23 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/auth")
-@Tag(name = "Authentication management", description = "Endpoints for authentication")
+@Tag(name = "Authentication management", description = "Endpoints for user registration and login")
 public class AuthenticationController {
     private final AuthenticationService authenticationService;
     private final UserService userService;
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Register user endpoint", description = "Register user endpoint")
+    @Operation(summary = "Register user", description = "Creates a new user account with the "
+            + "CUSTOMER role")
     public UserDto registerUser(@RequestBody @Valid RegisterUserRequestDto requestDto)
             throws RegistrationException {
         return userService.register(requestDto);
     }
 
     @PostMapping("/login")
-    @Operation(summary = "Login user endpoint", description = "Login user endpoint")
+    @Operation(summary = "Login user", description = "Authenticates an existing user and returns "
+            + "a JWT access token")
     public LoginUserResponseDto loginUser(@RequestBody @Valid LoginUserRequestDto requestDto) {
         return authenticationService.authenticate(requestDto);
     }

@@ -57,10 +57,14 @@ public class TelegramNotificationMessageFactory implements NotificationMessageFa
     }
 
     private String buildRentalMessage(Rental rental, String title) {
-        String content = RENTAL_TEMPLATE.formatted(rental.getId(), rental.getUser()
-                .getId(), rental.getCar()
-                .getBrand(), rental.getCar()
-                .getModel(), rental.getCar()
+        String content = RENTAL_TEMPLATE.formatted(rental.getId(), rental
+                .getUser()
+                .getId(), rental
+                .getCar()
+                .getBrand(), rental
+                .getCar()
+                .getModel(), rental
+                .getCar()
                 .getId());
         return TelegramStylesUtil.italic(title) + TelegramStylesUtil.quote(content);
     }
@@ -76,7 +80,8 @@ public class TelegramNotificationMessageFactory implements NotificationMessageFa
         StringBuilder sbRentalsStatusMessage = new StringBuilder();
 
         for (Rental rental : rentals) {
-            if (rental.getReturnDate()
+            if (rental
+                    .getReturnDate()
                     .isAfter(LocalDate.now())) {
                 sbApproachingOverdueMessage.append(
                         TelegramStylesUtil.quote(buildApproachingOverdueContent(rental)));
@@ -88,7 +93,8 @@ public class TelegramNotificationMessageFactory implements NotificationMessageFa
         }
 
         if (!sbApproachingOverdueMessage.isEmpty()) {
-            sbRentalsStatusMessage.append(TelegramStylesUtil.italic(APPROACHING_OVERDUE_TITLE))
+            sbRentalsStatusMessage
+                    .append(TelegramStylesUtil.italic(APPROACHING_OVERDUE_TITLE))
                     .append(CONTENT_SEPARATOR)
                     .append(sbApproachingOverdueMessage);
         }
@@ -98,7 +104,8 @@ public class TelegramNotificationMessageFactory implements NotificationMessageFa
         }
 
         if (!sbOverdueMessage.isEmpty()) {
-            sbRentalsStatusMessage.append(TelegramStylesUtil.italic(OVERDUE_TITLE))
+            sbRentalsStatusMessage
+                    .append(TelegramStylesUtil.italic(OVERDUE_TITLE))
                     .append(CONTENT_SEPARATOR)
                     .append(sbOverdueMessage);
         }
@@ -107,18 +114,26 @@ public class TelegramNotificationMessageFactory implements NotificationMessageFa
     }
 
     private String buildApproachingOverdueContent(Rental rental) {
-        return APPROACHING_OVERDUE_TEMPLATE.formatted(rental.getId(), rental.getUser()
-                .getId(), rental.getCar()
-                .getBrand(), rental.getCar()
-                .getModel(), rental.getCar()
+        return APPROACHING_OVERDUE_TEMPLATE.formatted(rental.getId(), rental
+                .getUser()
+                .getId(), rental
+                .getCar()
+                .getBrand(), rental
+                .getCar()
+                .getModel(), rental
+                .getCar()
                 .getId(), rental.getReturnDate());
     }
 
     private String buildOverdueContent(Rental rental) {
-        return OVERDUE_TEMPLATE.formatted(rental.getId(), rental.getUser()
-                .getId(), rental.getCar()
-                .getBrand(), rental.getCar()
-                .getModel(), rental.getCar()
+        return OVERDUE_TEMPLATE.formatted(rental.getId(), rental
+                .getUser()
+                .getId(), rental
+                .getCar()
+                .getBrand(), rental
+                .getCar()
+                .getModel(), rental
+                .getCar()
                 .getId(), rental.getReturnDate());
     }
 
@@ -133,14 +148,19 @@ public class TelegramNotificationMessageFactory implements NotificationMessageFa
     }
 
     private String buildPaymentMessage(Payment payment, String title) {
-        String content = PAYMENT_TEMPLATE.formatted(payment.getId(), payment.getRental()
-                .getId(), payment.getRental()
+        String content = PAYMENT_TEMPLATE.formatted(payment.getId(), payment
+                .getRental()
+                .getId(), payment
+                .getRental()
                 .getUser()
-                .getId(), payment.getRental()
+                .getId(), payment
+                .getRental()
                 .getCar()
-                .getBrand(), payment.getRental()
+                .getBrand(), payment
+                .getRental()
                 .getCar()
-                .getModel(), payment.getRental()
+                .getModel(), payment
+                .getRental()
                 .getCar()
                 .getId(), payment.getAmountToPay());
         return TelegramStylesUtil.italic(title) + CONTENT_SEPARATOR + TelegramStylesUtil.quote(

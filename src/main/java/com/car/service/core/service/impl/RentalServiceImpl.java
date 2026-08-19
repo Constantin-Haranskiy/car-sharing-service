@@ -49,21 +49,25 @@ public class RentalServiceImpl implements RentalService {
         Optional<Rental> activeRentalByUserId =
                 rentalRepository.findActiveRentalByUserId(user.getId());
         if (activeRentalByUserId.isPresent()) {
-            throw new EntityAlreadyExistsException(String.format(
-                    ExceptionMessages.USER_ALREADY_HAS_ACTIVE_RENTAL, user.getId(),
-                    activeRentalByUserId.get().getId()));
+            throw new EntityAlreadyExistsException(
+                    String.format(ExceptionMessages.USER_ALREADY_HAS_ACTIVE_RENTAL, user.getId(),
+                            activeRentalByUserId
+                                    .get()
+                                    .getId()));
         }
 
-        Car carFromDb = carRepository.findAvailable(requestDto.getCarId())
+        Car carFromDb = carRepository
+                .findAvailable(requestDto.getCarId())
                 .orElseThrow(() -> {
                     if (!carRepository.existsById(requestDto.getCarId())) {
-                        return new EntityNotFoundException(String.format(
-                                ExceptionMessages.CAR_NOT_FOUND_BY_ID, requestDto.getCarId()));
+                        return new EntityNotFoundException(
+                                String.format(ExceptionMessages.CAR_NOT_FOUND_BY_ID,
+                                        requestDto.getCarId()));
                     }
 
-                    return new ResourceUnavailableException(String.format(
-                            ExceptionMessages.CAR_UNAVAILABLE_FOR_RENTAL,
-                            requestDto.getCarId()));
+                    return new ResourceUnavailableException(
+                            String.format(ExceptionMessages.CAR_UNAVAILABLE_FOR_RENTAL,
+                                    requestDto.getCarId()));
                 });
 
         carFromDb.decrementInventory();
@@ -84,15 +88,17 @@ public class RentalServiceImpl implements RentalService {
     @Override
     public RentalDetailedDto stopRental(Authentication authentication, Long id) {
         User user = userUtil.getUserOrThrow(authentication);
-        Rental rental = rentalRepository.findById(id)
+        Rental rental = rentalRepository
+                .findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         String.format(ExceptionMessages.RENTAL_NOT_FOUND_BY_ID, id)));
 
-        if (!user.isManager() && !rental.getUser()
+        if (!user.isManager() && !rental
+                .getUser()
                 .getId()
                 .equals(user.getId())) {
-            throw new EntityNotFoundException(String.format(
-                    ExceptionMessages.USER_HAS_NO_RENTAL, user.getId(), id));
+            throw new EntityNotFoundException(
+                    String.format(ExceptionMessages.USER_HAS_NO_RENTAL, user.getId(), id));
         }
 
         if (rental.getActualReturnDate() != null) {
@@ -100,7 +106,8 @@ public class RentalServiceImpl implements RentalService {
                     String.format(ExceptionMessages.RENTAL_ALREADY_ENDED, id));
         }
 
-        rental.getCar()
+        rental
+                .getCar()
                 .incrementInventory();
         rental.setActualReturnDate(LocalDate.now());
 
@@ -114,13 +121,15 @@ public class RentalServiceImpl implements RentalService {
     public RentalDetailedDto getRental(Authentication authentication, Long id) {
         User user = userUtil.getUserOrThrow(authentication);
         if (!user.isManager()) {
-            return rentalMapper.toDetailedDto(
-                    rentalRepository.findRentalByIdAndUserId(id, user.getId())
-                            .orElseThrow(() -> new EntityNotFoundException(String.format(
-                                    ExceptionMessages.USER_HAS_NO_RENTAL, user.getId(), id))));
+            return rentalMapper.toDetailedDto(rentalRepository
+                    .findRentalByIdAndUserId(id, user.getId())
+                    .orElseThrow(() -> new EntityNotFoundException(
+                            String.format(ExceptionMessages.USER_HAS_NO_RENTAL, user.getId(),
+                                    id))));
         }
 
-        return rentalMapper.toDetailedDto(rentalRepository.findById(id)
+        return rentalMapper.toDetailedDto(rentalRepository
+                .findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         String.format(ExceptionMessages.RENTAL_NOT_FOUND_BY_ID, id))));
     }
@@ -130,18 +139,19 @@ public class RentalServiceImpl implements RentalService {
                                       RentalSearchParameters searchParameters) {
         User user = userUtil.getUserOrThrow(authentication);
         if (!user.isManager()) {
-            if (searchParameters.getUserId() != null && !searchParameters.getUserId()
+            if (searchParameters.getUserId() != null && !searchParameters
+                    .getUserId()
                     .equals(user.getId())) {
-                throw new AuthorizationException(String.format(
-                        ExceptionMessages.USER_NO_PERMISSION_VIEW_RENTALS, user.getId()));
+                throw new AuthorizationException(
+                        String.format(ExceptionMessages.USER_NO_PERMISSION_VIEW_RENTALS,
+                                user.getId()));
             }
             searchParameters.setUserId(user.getId());
         }
-        return new PageImpl<>(
-                rentalRepository.findAll(rentalSpecificationBuilder.build(searchParameters),
-                                pageable)
-                        .stream()
-                        .map(rentalMapper::toDto)
-                        .toList());
+        return new PageImpl<>(rentalRepository
+                .findAll(rentalSpecificationBuilder.build(searchParameters), pageable)
+                .stream()
+                .map(rentalMapper::toDto)
+                .toList());
     }
 }

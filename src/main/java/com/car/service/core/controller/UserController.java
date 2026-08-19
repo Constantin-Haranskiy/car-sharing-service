@@ -28,7 +28,8 @@ public class UserController {
 
     @PostMapping("/{id}/role")
     @PreAuthorize("hasRole('MANAGER')")
-    @Operation(summary = "Update user role", description = "Update user role")
+    @Operation(summary = "Update user role", description = "Assigns a new role to the user by id."
+            + " Available to managers only")
     public UserDetailedDto updateUserRole(
             @Valid @RequestBody UpdateUserRoleRequestDto updateUserRoleRequestDto,
             @PathVariable("id") Long userId) {
@@ -37,14 +38,16 @@ public class UserController {
 
     @GetMapping("/me")
     @PreAuthorize("hasAnyRole('CUSTOMER', 'MANAGER')")
-    @Operation(summary = "Get user info", description = "Get user info")
+    @Operation(summary = "Get current user info", description = "Returns profile information of "
+            + "the authenticated user")
     public UserDto getUserInfo(Authentication authentication) {
         return userService.getUserInfo(authentication);
     }
 
     @PatchMapping("/me")
-    @Operation(summary = "Update user info", description = "Update user info")
     @PreAuthorize("hasAnyRole('CUSTOMER', 'MANAGER')")
+    @Operation(summary = "Update current user info", description =
+            "Updates profile information of the authenticated user, " + "including password")
     public UserDto updateUserInfo(Authentication authentication,
                                   @Valid @RequestBody UpdateUserInfoRequestDto requestDto) {
         return userService.updateUserInfo(authentication, requestDto);

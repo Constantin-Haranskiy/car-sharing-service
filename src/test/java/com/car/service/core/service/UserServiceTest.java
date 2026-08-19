@@ -259,7 +259,8 @@ public class UserServiceTest {
 
         when(userUtil.getUserOrThrow(authentication)).thenReturn(defaultUser);
         when(userRepository.findById(defaultUser.getId())).thenReturn(Optional.of(defaultUser));
-        doNothing().when(userMapper)
+        doNothing()
+                .when(userMapper)
                 .updateUser(defaultUpdateInfoRequestDto, defaultUser);
         when(userRepository.save(defaultUser)).thenReturn(defaultUser);
         when(userMapper.toDto(defaultUser)).thenReturn(defaultUserDto);
@@ -286,7 +287,8 @@ public class UserServiceTest {
 
         when(userUtil.getUserOrThrow(authentication)).thenReturn(defaultUser);
         when(userRepository.findById(defaultUser.getId())).thenReturn(Optional.of(defaultUser));
-        doNothing().when(userMapper)
+        doNothing()
+                .when(userMapper)
                 .updateUser(defaultUpdateInfoRequestDto, defaultUser);
         when(passwordEncoder.encode(defaultUpdateInfoRequestDto.getPassword())).thenReturn(
                 "encodedNewPassword");

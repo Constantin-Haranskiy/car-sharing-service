@@ -17,7 +17,8 @@ public class PasswordValidator implements ConstraintValidator<Password, String> 
 
     @Override
     public boolean isValid(String password, ConstraintValidatorContext constraintValidatorContext) {
-        return password == null && nullable || password != null && Pattern.compile(PASSWORD_PATTERN)
+        return password == null && nullable || password != null && Pattern
+                .compile(PASSWORD_PATTERN)
                 .matcher(password)
                 .matches();
     }

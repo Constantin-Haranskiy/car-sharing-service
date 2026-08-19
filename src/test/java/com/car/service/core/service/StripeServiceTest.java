@@ -38,7 +38,8 @@ class StripeServiceTest {
     @DisplayName("Verify createSession() works")
     void createSession_WithValidParams_ReturnsSession() {
         try (MockedStatic<Session> mockedStatic = mockStatic(Session.class)) {
-            mockedStatic.when(() -> Session.create(defaultSessionParams))
+            mockedStatic
+                    .when(() -> Session.create(defaultSessionParams))
                     .thenReturn(defaultSession);
 
             Session actual = stripeService.createSession(defaultSessionParams);
@@ -52,13 +53,15 @@ class StripeServiceTest {
     @DisplayName("Verify createSession() throws StripeSessionException")
     void createSession_WhenStripeThrowsException_ThrowsStripeSessionException() {
         try (MockedStatic<Session> mockedStatic = mockStatic(Session.class)) {
-            mockedStatic.when(() -> Session.create(defaultSessionParams))
+            mockedStatic
+                    .when(() -> Session.create(defaultSessionParams))
                     .thenThrow(dummyInvalidRequestException);
 
             Exception exception = assertThrows(StripeSessionException.class,
                     () -> stripeService.createSession(defaultSessionParams));
 
-            assertTrue(exception.getMessage()
+            assertTrue(exception
+                    .getMessage()
                     .startsWith(ExceptionMessages.STRIPE_SESSION_CREATE_ERROR.formatted("")));
         }
     }
@@ -68,7 +71,8 @@ class StripeServiceTest {
     void isSessionPayed_WithPaidStatus_ReturnsTrue() {
         defaultSession.setPaymentStatus(StripePaymentStatus.PAID.getValue());
         try (MockedStatic<Session> mockedStatic = mockStatic(Session.class)) {
-            mockedStatic.when(() -> Session.retrieve(defaultSession.getId()))
+            mockedStatic
+                    .when(() -> Session.retrieve(defaultSession.getId()))
                     .thenReturn(defaultSession);
 
             Boolean actual = stripeService.isSessionPayed(defaultSession.getId());
@@ -82,13 +86,15 @@ class StripeServiceTest {
     @DisplayName("Verify isSessionPayed() throws StripeSessionException")
     void isSessionPayed_WhenStripeThrowsException_ThrowsStripeSessionException() {
         try (MockedStatic<Session> mockedStatic = mockStatic(Session.class)) {
-            mockedStatic.when(() -> Session.retrieve(defaultSession.getId()))
+            mockedStatic
+                    .when(() -> Session.retrieve(defaultSession.getId()))
                     .thenThrow(dummyInvalidRequestException);
 
             Exception exception = assertThrows(StripeSessionException.class,
                     () -> stripeService.isSessionPayed(defaultSession.getId()));
 
-            assertTrue(exception.getMessage()
+            assertTrue(exception
+                    .getMessage()
                     .startsWith(ExceptionMessages.STRIPE_PAYMENT_STATUS_ERROR.formatted("")));
         }
     }

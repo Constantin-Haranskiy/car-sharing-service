@@ -38,7 +38,8 @@ public class PaymentDataFactory {
         paymentDto.setAmountToPay(payment.getAmountToPay());
         paymentDto.setStatus(payment.getStatus());
         paymentDto.setSessionUrl(payment.getSessionUrl());
-        paymentDto.setRentalId(payment.getRental()
+        paymentDto.setRentalId(payment
+                .getRental()
                 .getId());
         paymentDto.setSessionId(payment.getSessionId());
 
@@ -47,7 +48,8 @@ public class PaymentDataFactory {
 
     public static CreatePaymentDto toCreatePaymentDto(Payment payment) {
         CreatePaymentDto requestDto = new CreatePaymentDto();
-        requestDto.setRentalId(payment.getRental()
+        requestDto.setRentalId(payment
+                .getRental()
                 .getId());
 
         return requestDto;

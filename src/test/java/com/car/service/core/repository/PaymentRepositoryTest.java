@@ -52,12 +52,15 @@ class PaymentRepositoryTest {
                 paymentRepository.findByOptionalUserId(defaultUser.getId(), PageRequest.of(0, 10));
 
         assertFalse(paymentPage.isEmpty());
-        assertFalse(paymentPage.getContent()
+        assertFalse(paymentPage
+                .getContent()
                 .isEmpty());
-        assertEquals(1, paymentPage.getContent()
+        assertEquals(1, paymentPage
+                .getContent()
                 .size());
 
-        Payment paymentFromDb = paymentPage.getContent()
+        Payment paymentFromDb = paymentPage
+                .getContent()
                 .get(0);
         paymentEquals(defaultPayment, paymentFromDb);
     }
@@ -86,10 +89,13 @@ class PaymentRepositoryTest {
 
     private static void paymentEquals(Payment expected, Payment actual) {
         assertEquals(expected.getId(), actual.getId());
-        assertEquals(0, expected.getAmountToPay()
+        assertEquals(0, expected
+                .getAmountToPay()
                 .compareTo(actual.getAmountToPay()));
-        assertEquals(expected.getRental()
-                .getId(), actual.getRental()
+        assertEquals(expected
+                .getRental()
+                .getId(), actual
+                .getRental()
                 .getId());
         assertEquals(expected.getStatus(), actual.getStatus());
         assertEquals(expected.getType(), actual.getType());

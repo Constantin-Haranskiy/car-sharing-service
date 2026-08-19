@@ -15,8 +15,10 @@ public class OpenApiConfig {
 
     @Bean
     public OpenAPI customOpenApi() {
-        return new OpenAPI().components(new Components().addSecuritySchemes(SECURITY_SCHEME,
-                        new SecurityScheme().type(SecurityScheme.Type.HTTP)
+        return new OpenAPI()
+                .components(new Components().addSecuritySchemes(SECURITY_SCHEME,
+                        new SecurityScheme()
+                                .type(SecurityScheme.Type.HTTP)
                                 .scheme(SCHEME)
                                 .bearerFormat(BEARER_FORMAT)))
                 .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME));

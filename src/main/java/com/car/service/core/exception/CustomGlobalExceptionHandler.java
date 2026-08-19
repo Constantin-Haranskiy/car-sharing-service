@@ -19,7 +19,8 @@ public class CustomGlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<List<String>> handleValidationExceptions(
             MethodArgumentNotValidException ex) {
-        List<String> errors = ex.getBindingResult()
+        List<String> errors = ex
+                .getBindingResult()
                 .getAllErrors()
                 .stream()
                 .map(this::getErrorMessage)

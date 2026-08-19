@@ -35,14 +35,16 @@ public class UserServiceImpl implements UserService {
     public UserDto register(RegisterUserRequestDto registerUserRequestDto)
             throws RegistrationException {
         if (userRepository.existsByEmail(registerUserRequestDto.getEmail())) {
-            throw new RegistrationException(String.format(
-                    ExceptionMessages.USER_ALREADY_EXISTS_BY_EMAIL,
-                    registerUserRequestDto.getEmail()));
+            throw new RegistrationException(
+                    String.format(ExceptionMessages.USER_ALREADY_EXISTS_BY_EMAIL,
+                            registerUserRequestDto.getEmail()));
         }
 
-        Role role = roleRepository.findByName(Role.RoleName.CUSTOMER)
-                .orElseThrow(() -> new EntityNotFoundException(String.format(
-                        ExceptionMessages.ROLE_NOT_FOUND_BY_NAME, Role.RoleName.CUSTOMER)));
+        Role role = roleRepository
+                .findByName(Role.RoleName.CUSTOMER)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        String.format(ExceptionMessages.ROLE_NOT_FOUND_BY_NAME,
+                                Role.RoleName.CUSTOMER)));
         User user = userMapper.toModel(registerUserRequestDto);
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRole(role);
@@ -53,22 +55,26 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDetailedDto updateUserRole(UpdateUserRoleRequestDto updateUserRoleRequestDto,
                                           Long userId) {
-        User user = userRepository.findById(userId)
+        User user = userRepository
+                .findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException(
                         String.format(ExceptionMessages.USER_NOT_FOUND_BY_ID, userId)));
-        Role role = roleRepository.findByName(updateUserRoleRequestDto.getRole())
-                .orElseThrow(() -> new EntityNotFoundException(String.format(
-                        ExceptionMessages.ROLE_NOT_FOUND_BY_NAME,
-                        updateUserRoleRequestDto.getRole())));
+        Role role = roleRepository
+                .findByName(updateUserRoleRequestDto.getRole())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        String.format(ExceptionMessages.ROLE_NOT_FOUND_BY_NAME,
+                                updateUserRoleRequestDto.getRole())));
         user.setRole(role);
         return userMapper.toDetailedDto(userRepository.save(user));
     }
 
     @Override
     public UserDto getUserInfo(Authentication authentication) {
-        Long userId = userUtil.getUserOrThrow(authentication)
+        Long userId = userUtil
+                .getUserOrThrow(authentication)
                 .getId();
-        return userMapper.toDto(userRepository.findById(userId)
+        return userMapper.toDto(userRepository
+                .findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException(
                         String.format(ExceptionMessages.USER_NOT_FOUND_BY_ID, userId))));
     }
@@ -76,13 +82,16 @@ public class UserServiceImpl implements UserService {
     @Override
     public UserDto updateUserInfo(Authentication authentication,
                                   UpdateUserInfoRequestDto requestDto) {
-        Long userId = userUtil.getUserOrThrow(authentication)
+        Long userId = userUtil
+                .getUserOrThrow(authentication)
                 .getId();
-        User user = userRepository.findById(userId)
+        User user = userRepository
+                .findById(userId)
                 .orElseThrow(() -> new EntityNotFoundException(
                         String.format(ExceptionMessages.USER_NOT_FOUND_BY_ID, userId)));
         userMapper.updateUser(requestDto, user);
-        if (requestDto.getPassword() != null && !requestDto.getPassword()
+        if (requestDto.getPassword() != null && !requestDto
+                .getPassword()
                 .isEmpty()) {
             user.setPassword(passwordEncoder.encode(requestDto.getPassword()));
         }

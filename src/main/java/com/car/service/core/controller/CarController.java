@@ -26,26 +26,29 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/cars")
-@Tag(name = "Сar management", description = "Endpoints for managing car")
+@Tag(name = "Car management", description = "Endpoints for managing cars")
 public class CarController {
     private final CarService carService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasRole('MANAGER')")
-    @Operation(summary = "Create car", description = "Create car")
+    @Operation(summary = "Create car", description = "Adds a new car to the fleet. Available to "
+            + "managers only")
     public CarDetailedDto addCar(@RequestBody @Valid CreateCarDto createCarDto) {
         return carService.addCar(createCarDto);
     }
 
     @GetMapping
-    @Operation(summary = "Get all cars", description = "Get all cars")
+    @Operation(summary = "Get all cars", description = "Returns a paginated list of all available"
+            + " cars")
     public Page<CarDto> getAllCars(Pageable pageable) {
         return carService.getAllCars(pageable);
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get car by ID", description = "Get car by ID")
+    @Operation(summary = "Get car by id", description = "Returns detailed information about a "
+            + "single car by its id")
     public CarDetailedDto getCar(@PathVariable Long id) {
         return carService.getCarById(id);
     }
@@ -53,14 +56,16 @@ public class CarController {
     @DeleteMapping("/{id}")
     @ResponseStatus(code = HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('MANAGER')")
-    @Operation(summary = "Delete car", description = "Delete car")
+    @Operation(summary = "Delete car", description = "Removes a car from the fleet by its id. "
+            + "Available to managers only")
     public void deleteCar(@PathVariable Long id) {
         carService.deleteCar(id);
     }
 
     @PatchMapping("/{id}")
     @PreAuthorize("hasRole('MANAGER')")
-    @Operation(summary = "Update car", description = "Update car")
+    @Operation(summary = "Update car", description = "Updates the details of an existing car. "
+            + "Available to managers only")
     public CarDetailedDto updateCar(@RequestBody @Valid UpdateCarDto updateCarDto,
                                     @PathVariable Long id) {
         return carService.updateCar(updateCarDto, id);

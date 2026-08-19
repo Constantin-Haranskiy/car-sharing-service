@@ -149,7 +149,8 @@ public class PaymentServiceTest {
     @DisplayName("Verify createPayment() throws InvalidEntityStateException")
     public void createPayment_WithActiveRentalId_ThrowsInvalidEntityStateException() {
         // GIVEN
-        defaultPayment.getRental()
+        defaultPayment
+                .getRental()
                 .setActualReturnDate(null);
         when(userUtil.getUserOrThrow(authentication)).thenReturn(defaultUser);
         when(rentalRepository.findRentalByIdAndUserId(createPaymentDto.getRentalId(),
@@ -190,7 +191,8 @@ public class PaymentServiceTest {
 
         // THEN
         assertThat(actualPage).hasSize(payments.size());
-        assertThat(actualPage.getContent()
+        assertThat(actualPage
+                .getContent()
                 .get(0)).isEqualTo(defaultPaymentDto);
 
         verify(paymentMapper, times(1)).toDto(defaultPayment);

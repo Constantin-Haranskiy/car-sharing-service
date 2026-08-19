@@ -24,7 +24,8 @@ public class JwtUtil {
     }
 
     public String generateToken(String username) {
-        return Jwts.builder()
+        return Jwts
+                .builder()
                 .setSubject(username)
                 .setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + expiration))
@@ -34,12 +35,14 @@ public class JwtUtil {
 
     public boolean validateToken(String token) {
         try {
-            Jws<Claims> claimsJws = Jwts.parserBuilder()
+            Jws<Claims> claimsJws = Jwts
+                    .parserBuilder()
                     .setSigningKey(secret)
                     .build()
                     .parseClaimsJws(token);
 
-            return !claimsJws.getBody()
+            return !claimsJws
+                    .getBody()
                     .getExpiration()
                     .before(new Date());
         } catch (Exception e) {
@@ -52,7 +55,8 @@ public class JwtUtil {
     }
 
     private <T> T getClaim(String token, Function<Claims, T> claimsResolver) {
-        final Claims claims = Jwts.parserBuilder()
+        final Claims claims = Jwts
+                .parserBuilder()
                 .setSigningKey(secret)
                 .build()
                 .parseClaimsJws(token)

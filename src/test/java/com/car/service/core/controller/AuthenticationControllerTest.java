@@ -38,7 +38,8 @@ class AuthenticationControllerTest {
 
     @BeforeAll
     static void setup(@Autowired WebApplicationContext applicationContext) {
-        mockMvc = MockMvcBuilders.webAppContextSetup(applicationContext)
+        mockMvc = MockMvcBuilders
+                .webAppContextSetup(applicationContext)
                 .apply(springSecurity())
                 .build();
     }
@@ -59,9 +60,10 @@ class AuthenticationControllerTest {
     void register_ValidRequestDto_ReturnsUserDto() throws Exception {
         String jsonRequest = objectMapper.writeValueAsString(registerUserDto);
 
-        String jsonResponse = mockMvc.perform(
-                        post(UserDataFactory.REGISTER_URI).content(jsonRequest)
-                                .contentType(MediaType.APPLICATION_JSON))
+        String jsonResponse = mockMvc
+                .perform(post(UserDataFactory.REGISTER_URI)
+                        .content(jsonRequest)
+                        .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()
@@ -82,7 +84,9 @@ class AuthenticationControllerTest {
     void login_ValidRequestDto_ReturnsUserDto() throws Exception {
         String jsonRequest = objectMapper.writeValueAsString(loginUserDto);
 
-        String jsonResponse = mockMvc.perform(post(UserDataFactory.LOGIN_URI).content(jsonRequest)
+        String jsonResponse = mockMvc
+                .perform(post(UserDataFactory.LOGIN_URI)
+                        .content(jsonRequest)
                         .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andReturn()

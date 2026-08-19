@@ -46,7 +46,8 @@ class UsersControllerTest {
 
     @BeforeAll
     static void setup(@Autowired WebApplicationContext applicationContext) {
-        mockMvc = MockMvcBuilders.webAppContextSetup(applicationContext)
+        mockMvc = MockMvcBuilders
+                .webAppContextSetup(applicationContext)
                 .apply(springSecurity())
                 .build();
     }
@@ -72,9 +73,10 @@ class UsersControllerTest {
     void updateUserRole_ValidRequestDto_ReturnsUserDetailedDto() throws Exception {
         String jsonRequest = objectMapper.writeValueAsString(defaultUpdateRoleRequestDto);
 
-        String jsonResponse = mockMvc.perform(
-                        post(USERS_UPDATE_URI_TEMPLATE.formatted(defaultUser.getId())).content(jsonRequest)
-                                .contentType(MediaType.APPLICATION_JSON))
+        String jsonResponse = mockMvc
+                .perform(post(USERS_UPDATE_URI_TEMPLATE.formatted(defaultUser.getId()))
+                        .content(jsonRequest)
+                        .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -93,12 +95,12 @@ class UsersControllerTest {
             "classpath:database/users/delete-all-customers.sql"}, executionPhase =
             Sql.ExecutionPhase.AFTER_TEST_METHOD)
     void getUserInfo_ValidRequest_ReturnsUserDto() throws Exception {
-        String jsonResponse =
-                mockMvc.perform(get(UserDataFactory.USERS_ME_URI).with(user(defaultUser)))
-                        .andExpect(status().isOk())
-                        .andReturn()
-                        .getResponse()
-                        .getContentAsString();
+        String jsonResponse = mockMvc
+                .perform(get(UserDataFactory.USERS_ME_URI).with(user(defaultUser)))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
 
         UserDto actual = objectMapper.readValue(jsonResponse, UserDto.class);
 
@@ -116,7 +118,9 @@ class UsersControllerTest {
     void updateUserInfo_ValidRequestDto_ReturnsUserDto() throws Exception {
         String jsonRequest = objectMapper.writeValueAsString(defaultUpdateInfoRequestDto);
 
-        String jsonResponse = mockMvc.perform(patch(USERS_ME_URI).content(jsonRequest)
+        String jsonResponse = mockMvc
+                .perform(patch(USERS_ME_URI)
+                        .content(jsonRequest)
                         .contentType(MediaType.APPLICATION_JSON)
                         .with(user(defaultUser)))
                 .andExpect(status().isOk())

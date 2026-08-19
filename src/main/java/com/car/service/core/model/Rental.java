@@ -39,7 +39,7 @@ public class Rental {
     private User user;
 
     public Boolean isRentOverdue() {
-        return actualReturnDate == null ? returnDate.isBefore(LocalDate.now()) :
-                returnDate.isBefore(actualReturnDate);
+        return actualReturnDate == null ? returnDate.isBefore(LocalDate.now())
+                : returnDate.isBefore(actualReturnDate);
     }
 }

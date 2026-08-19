@@ -20,20 +20,21 @@ public class StripeServiceImpl implements StripeService {
         try {
             return Session.create(sessionCreateParams);
         } catch (StripeException e) {
-            throw new StripeSessionException(String.format(
-                    ExceptionMessages.STRIPE_SESSION_CREATE_ERROR, e.getMessage()));
+            throw new StripeSessionException(
+                    String.format(ExceptionMessages.STRIPE_SESSION_CREATE_ERROR, e.getMessage()));
         }
     }
 
     @Override
     public Boolean isSessionPayed(String sessionId) {
         try {
-            return Session.retrieve(sessionId)
+            return Session
+                    .retrieve(sessionId)
                     .getPaymentStatus()
                     .equals(StripePaymentStatus.PAID.getValue());
         } catch (StripeException e) {
-            throw new StripeSessionException(String.format(
-                    ExceptionMessages.STRIPE_PAYMENT_STATUS_ERROR, e.getMessage()));
+            throw new StripeSessionException(
+                    String.format(ExceptionMessages.STRIPE_PAYMENT_STATUS_ERROR, e.getMessage()));
         }
     }
 }

@@ -13,7 +13,8 @@ public class SessionDataFactory {
     }
 
     public static SessionCreateParams dummySessionParams() {
-        return SessionCreateParams.builder()
+        return SessionCreateParams
+                .builder()
                 .build();
     }
 
@@ -23,7 +24,8 @@ public class SessionDataFactory {
         session.setId(payment.getSessionId());
         session.setSuccessUrl(SUCCESS_PAYMENT_URI);
         session.setSuccessUrl(CANCEL_PAYMENT_URI);
-        session.setAmountTotal(payment.getAmountToPay()
+        session.setAmountTotal(payment
+                .getAmountToPay()
                 .longValue() * 100);
         return session;
     }

@@ -55,7 +55,8 @@ class PaymentControllerTest {
 
     @BeforeAll
     static void setup(@Autowired WebApplicationContext applicationContext) {
-        mockMvc = MockMvcBuilders.webAppContextSetup(applicationContext)
+        mockMvc = MockMvcBuilders
+                .webAppContextSetup(applicationContext)
                 .apply(springSecurity())
                 .build();
     }
@@ -85,10 +86,11 @@ class PaymentControllerTest {
 
         when(stripeService.createSession(any())).thenReturn(defaultSession);
         String jsonRequest = objectMapper.writeValueAsString(createPaymentDto);
-        String jsonResponse = mockMvc.perform(
-                        post(PaymentDataFactory.PAYMENTS_URI).content(jsonRequest)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .with(user(defaultUser)))
+        String jsonResponse = mockMvc
+                .perform(post(PaymentDataFactory.PAYMENTS_URI)
+                        .content(jsonRequest)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .with(user(defaultUser)))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()
@@ -113,10 +115,11 @@ class PaymentControllerTest {
     void getPayments_ValidPage_ReturnsPageOfPaymentDto() throws Exception {
         String jsonRequest = objectMapper.writeValueAsString(PageRequest.of(0, 10));
 
-        String jsonResponse = mockMvc.perform(
-                        get(PaymentDataFactory.PAYMENTS_URI).content(jsonRequest)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .with(user(defaultUser)))
+        String jsonResponse = mockMvc
+                .perform(get(PaymentDataFactory.PAYMENTS_URI)
+                        .content(jsonRequest)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .with(user(defaultUser)))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -124,9 +127,11 @@ class PaymentControllerTest {
         var actual =
                 objectMapper.readValue(jsonResponse, new TypeReference<RestPageImpl<PaymentDto>>() {
                 });
-        assertEquals(1, actual.getContent()
+        assertEquals(1, actual
+                .getContent()
                 .size());
-        assertEquals(defaultPaymentDto, actual.getContent()
+        assertEquals(defaultPaymentDto, actual
+                .getContent()
                 .get(0));
     }
 
@@ -145,9 +150,9 @@ class PaymentControllerTest {
     void succeedPayment_ValidPayment_ReturnsSuccessMessage() throws Exception {
         when(stripeService.isSessionPayed(any())).thenReturn(true);
 
-        String jsonResponse = mockMvc.perform(
-                        get(PaymentDataFactory.SUCCESS_SESSION_URI_TEMPLATE.formatted(
-                                defaultPaymentDto.getSessionId())).with(user(defaultUser)))
+        String jsonResponse = mockMvc
+                .perform(get(PaymentDataFactory.SUCCESS_SESSION_URI_TEMPLATE.formatted(
+                        defaultPaymentDto.getSessionId())).with(user(defaultUser)))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -169,9 +174,9 @@ class PaymentControllerTest {
             Sql.ExecutionPhase.AFTER_TEST_METHOD)
     void canceledPayment_ValidPayment_ReturnsAlreadyPayedMessage() throws Exception {
         defaultPaymentDto.setStatus(PaymentStatus.PENDING);
-        String jsonResponse = mockMvc.perform(
-                        get(PaymentDataFactory.CANCEL_SESSION_URI_TEMPLATE.formatted(
-                                defaultPaymentDto.getSessionId())).with(user(defaultUser)))
+        String jsonResponse = mockMvc
+                .perform(get(PaymentDataFactory.CANCEL_SESSION_URI_TEMPLATE.formatted(
+                        defaultPaymentDto.getSessionId())).with(user(defaultUser)))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()

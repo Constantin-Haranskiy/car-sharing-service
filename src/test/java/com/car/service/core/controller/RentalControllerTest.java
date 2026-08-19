@@ -52,7 +52,8 @@ class RentalControllerTest {
 
     @BeforeAll
     static void setup(@Autowired WebApplicationContext applicationContext) {
-        mockMvc = MockMvcBuilders.webAppContextSetup(applicationContext)
+        mockMvc = MockMvcBuilders
+                .webAppContextSetup(applicationContext)
                 .apply(springSecurity())
                 .build();
     }
@@ -84,10 +85,11 @@ class RentalControllerTest {
                 RentalDataFactory.rentalDetailedDtoFromRequest(defaultRequestDto);
 
         String jsonRequest = objectMapper.writeValueAsString(defaultRequestDto);
-        String jsonResponse = mockMvc.perform(
-                        post(RentalDataFactory.RENTALS_URI).content(jsonRequest)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .with(user(defaultUser)))
+        String jsonResponse = mockMvc
+                .perform(post(RentalDataFactory.RENTALS_URI)
+                        .content(jsonRequest)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .with(user(defaultUser)))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()
@@ -108,7 +110,8 @@ class RentalControllerTest {
             "classpath:database/users/delete-all-customers.sql"}, executionPhase =
             Sql.ExecutionPhase.AFTER_TEST_METHOD)
     void stopRental_ValidRentalDto_ReturnsRentalDetailedDto() throws Exception {
-        mockMvc.perform(post(RentalDataFactory.STOP_RENTAL_URI_TEMPLATE.formatted(
+        mockMvc
+                .perform(post(RentalDataFactory.STOP_RENTAL_URI_TEMPLATE.formatted(
                         defaultRental.getId())).with(user(defaultUser)))
                 .andExpect(status().isOk());
     }
@@ -124,9 +127,9 @@ class RentalControllerTest {
             "classpath:database/users/delete-all-customers.sql"}, executionPhase =
             Sql.ExecutionPhase.AFTER_TEST_METHOD)
     void getRental_ValidId_ReturnsRentalDetailedDto() throws Exception {
-        String jsonResponse = mockMvc.perform(
-                        get(RentalDataFactory.RENTALS_URI + "/" + defaultRental.getId()).with(
-                                user(defaultUser)))
+        String jsonResponse = mockMvc
+                .perform(get(RentalDataFactory.RENTALS_URI + "/" + defaultRental.getId()).with(
+                        user(defaultUser)))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -148,10 +151,11 @@ class RentalControllerTest {
     void getRentals_ValidPage_ReturnsPageOfRentalDto() throws Exception {
         String jsonRequest = objectMapper.writeValueAsString(PageRequest.of(0, 10));
 
-        String jsonResponse = mockMvc.perform(
-                        get(RentalDataFactory.RENTALS_URI).content(jsonRequest)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .with(user(defaultUser)))
+        String jsonResponse = mockMvc
+                .perform(get(RentalDataFactory.RENTALS_URI)
+                        .content(jsonRequest)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .with(user(defaultUser)))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
@@ -159,7 +163,8 @@ class RentalControllerTest {
         var actual =
                 objectMapper.readValue(jsonResponse, new TypeReference<RestPageImpl<RentalDto>>() {
                 });
-        assertEquals(defaultRentalMap.size(), actual.getContent()
+        assertEquals(defaultRentalMap.size(), actual
+                .getContent()
                 .size());
         for (RentalDto actualDto : actual.getContent()) {
             RentalDto expectedDto = defaultRentalMap.get(actualDto.getId());

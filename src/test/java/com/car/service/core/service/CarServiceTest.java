@@ -97,7 +97,8 @@ public class CarServiceTest {
         String actualMessage = exception.getMessage();
         String expectedMessage =
                 String.format(ExceptionMessages.CAR_ALREADY_EXISTS, defaultCar.getModel(),
-                        defaultCar.getBrand(), defaultCar.getType()
+                        defaultCar.getBrand(), defaultCar
+                                .getType()
                                 .name());
 
         // THEN
@@ -123,7 +124,8 @@ public class CarServiceTest {
 
         // THEN
         assertThat(actualCategories).hasSize(cars.size());
-        assertThat(actualCategories.getContent()
+        assertThat(actualCategories
+                .getContent()
                 .get(0)).isEqualTo(defaultCarDto);
 
         verify(carMapper, times(1)).toDto(defaultCar);
@@ -174,7 +176,8 @@ public class CarServiceTest {
     public void updateCar_WithValidCarIdAndUpdateDto_ReturnsCarDetailedDto() {
         // GIVEN
         when(carRepository.findById(defaultCar.getId())).thenReturn(Optional.of(defaultCar));
-        doNothing().when(carMapper)
+        doNothing()
+                .when(carMapper)
                 .updateCar(defaultCar, defaultUpdateDto);
         when(carRepository.save(defaultCar)).thenReturn(defaultCar);
         when(carMapper.toDetailedDto(defaultCar)).thenReturn(defaultDetailedDto);
@@ -214,7 +217,8 @@ public class CarServiceTest {
     @DisplayName("Verify delete() method works")
     public void delete_WithValidId_DeletesCarAndRelations() {
         // GIVEN
-        doNothing().when(carRepository)
+        doNothing()
+                .when(carRepository)
                 .deleteById(defaultCar.getId());
 
         // WHEN

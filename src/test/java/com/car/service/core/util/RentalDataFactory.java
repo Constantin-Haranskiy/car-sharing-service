@@ -60,7 +60,8 @@ public class RentalDataFactory {
         rentalDto.setRentalDate(rental.getRentalDate());
         rentalDto.setReturnDate(rental.getReturnDate());
         rentalDto.setActualReturnDate(rental.getActualReturnDate());
-        rentalDto.setCarId(rental.getCar()
+        rentalDto.setCarId(rental
+                .getCar()
                 .getId());
         return rentalDto;
     }
@@ -81,17 +82,21 @@ public class RentalDataFactory {
         rentalDetailedDto.setReturnDate(requestDto.getReturnDate());
         rentalDetailedDto.setCar(
                 CarDataFactory.toCarDetailedDto(CarDataFactory.carById(requestDto.getCarId())));
-        rentalDetailedDto.getCar()
-                .setInventory(rentalDetailedDto.getCar()
+        rentalDetailedDto
+                .getCar()
+                .setInventory(rentalDetailedDto
+                        .getCar()
                         .getInventory() - 1);
         return rentalDetailedDto;
     }
 
     public static RentalRequestDto toRentalRequestDto(Rental rental) {
         RentalRequestDto requestDto = new RentalRequestDto();
-        requestDto.setReturnDate(LocalDate.now()
+        requestDto.setReturnDate(LocalDate
+                .now()
                 .plusDays(1));
-        requestDto.setCarId(rental.getCar()
+        requestDto.setCarId(rental
+                .getCar()
                 .getId());
         return requestDto;
     }

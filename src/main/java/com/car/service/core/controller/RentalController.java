@@ -26,14 +26,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/rentals")
 @RequiredArgsConstructor
-@Tag(name = "Rental management", description = "Endpoints for managing rentals")
+@Tag(name = "Rental management", description = "Endpoints for managing car rentals")
 public class RentalController {
     private final RentalService rentalService;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("hasAnyRole('CUSTOMER', 'MANAGER')")
-    @Operation(summary = "Start rental", description = "Start rental")
+    @Operation(summary = "Start rental", description = "Starts a new rental for the authenticated"
+            + " user and reserves a car")
     public RentalDetailedDto startRental(Authentication authentication,
                                          @RequestBody @Valid RentalRequestDto requestDto) {
         return rentalService.startRental(authentication, requestDto);
@@ -41,7 +42,9 @@ public class RentalController {
 
     @GetMapping
     @PreAuthorize("hasAnyRole('CUSTOMER', 'MANAGER')")
-    @Operation(summary = "Get all rentals", description = "Get all rentals")
+    @Operation(summary = "Get rentals", description =
+            "Returns a paginated list of rentals, optionally filtered by user id "
+                    + "and active status")
     public Page<RentalDto> getRentals(Authentication authentication, Pageable pageable,
                                       @RequestParam(name = "user_id", required = false) Long userId,
                                       @RequestParam(name = "is_active", required = false)
@@ -56,14 +59,16 @@ public class RentalController {
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('CUSTOMER', 'MANAGER')")
-    @Operation(summary = "Get rental", description = "Get rental by ID")
+    @Operation(summary = "Get rental by id", description = "Returns detailed information about a "
+            + "single rental by its id")
     public RentalDetailedDto getRental(Authentication authentication, @PathVariable Long id) {
         return rentalService.getRental(authentication, id);
     }
 
     @PostMapping("/{id}/return")
     @PreAuthorize("hasAnyRole('CUSTOMER', 'MANAGER')")
-    @Operation(summary = "Stop rental", description = "Stop rental")
+    @Operation(summary = "Return rental", description = "Marks a rental as returned and releases "
+            + "the reserved car")
     public RentalDetailedDto stopRental(Authentication authentication, @PathVariable Long id) {
         return rentalService.stopRental(authentication, id);
     }

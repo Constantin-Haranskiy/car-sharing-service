@@ -13,14 +13,17 @@ public class StripeSessionUtil {
                                                 BigDecimal price, String successUrl,
                                                 String cancelUrl) {
 
-        return SessionCreateParams.builder()
-                .addLineItem(SessionCreateParams.LineItem.builder()
-                        .setPriceData(SessionCreateParams.LineItem.PriceData.builder()
+        return SessionCreateParams
+                .builder()
+                .addLineItem(SessionCreateParams.LineItem
+                        .builder()
+                        .setPriceData(SessionCreateParams.LineItem.PriceData
+                                .builder()
                                 .setCurrency(currency)
-                                .setProductData(
-                                        SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                                                .setName(productName)
-                                                .build())
+                                .setProductData(SessionCreateParams.LineItem.PriceData.ProductData
+                                        .builder()
+                                        .setName(productName)
+                                        .build())
                                 .setUnitAmountDecimal(
                                         price.multiply(new BigDecimal(PRICE_MULTIPLIER)))
                                 .build())
