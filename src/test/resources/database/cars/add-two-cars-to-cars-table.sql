@@ -1,0 +1,15 @@
+INSERT INTO cars (id, model, brand, type, inventory, daily_fee, is_deleted)
+VALUES (1,
+        'Camry',
+        'Toyota',
+        'SEDAN',
+        10,
+        5.99,
+        false),
+       (2,
+        'CR-V',
+        'Honda',
+        'SUV',
+        5,
+        5.99,
+        false);
